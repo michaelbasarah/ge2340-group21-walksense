@@ -25,6 +25,7 @@ import walksense as ws
 
 HERE = Path(__file__).resolve().parent
 UPLOADS = HERE / 'uploads'
+STANDS_AFTER_S = 70.0   # an upload longer than one 60 s stop also lists its stands (entry 99)
 MAX_UPLOAD = 40_000_000          # a 60 s iPhone stop is ~1 MB, a 4-phone S24 stop ~4 MB
 LOCK = threading.Lock()
 LABELS = {}
@@ -131,7 +132,10 @@ class Handler(BaseHTTPRequestHandler):
         dev = re.sub(r'[^A-Za-z0-9,]', '', rec.get('device', ''))[:20] or 'unknown'
         (UPLOADS / f"{time.strftime('%Y%m%d-%H%M%S')}_{dev}.zip").write_bytes(data)   # keep every upload
         with LOCK:
+            floor0 = STATE['session'].floor
             res = ws.analyse(rec, STATE['session'], STATE['models'], kind, truth)
+            if res['kind'] == 'walk' or res['duration_s'] > STANDS_AFTER_S:     # entry 99: stands inside a longer recording
+                res['stands'] = live.stands(rec, STATE['models'], rec.get('device', ''), floor0)
             with open(UPLOADS / 'log.jsonl', 'a', encoding='utf-8') as f:
                 f.write(json.dumps({'time': time.strftime('%Y-%m-%d %H:%M:%S'), **res}) + '\n')
             return self._send(200, {'result': res, **self._state()})

@@ -240,5 +240,17 @@ class TrainExcludeTest(unittest.TestCase):
         self.assertEqual(folds[('25night', 'same_model')], ['sesi1', '25nov'])    # still tested
 
 
+class IPhone18ModelTest(unittest.TestCase):
+    """Entry 99: the model behind --device iPhone19,2 trains on iPhone 18 Pro stops only, all 96 of them."""
+
+    def test_ip18_model_is_ip18_only(self):
+        stops = ws.training_stops(device='iPhone19,2', exclude=ws.TRAIN_EXCLUDE)
+        self.assertEqual({x['device'] for x in stops}, {'iPhone19,2'})
+        if set(ws.SESSIONS) >= {'sesi1', '25nov', '25night', '27nov'}:
+            self.assertEqual(len(stops), 96)          # sesi1 27, 25nov 26, 25night 32, 27nov 11
+        models = {'iPhone19,2': ws.PlaceModel(stops), '*': None}
+        self.assertTrue(ws.pick_model(models, 'iPhone19,2')[1].startswith('trained on this phone model (iPhone19,2)'))
+
+
 if __name__ == '__main__':
     unittest.main()

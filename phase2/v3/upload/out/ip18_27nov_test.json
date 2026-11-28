@@ -16,6 +16,11 @@
  "first_1s_top1": "5/11",
  "per_second_top1": "195/539",
  "per_second_top1_acc": 0.362,
+ "odd_guard": {
+  "odd_dist": 22.941,
+  "flagged": 0,
+  "flagged_wrong": 0
+ },
  "floor_right": "11/11",
  "floor_rule": "d",
  "stops": [
@@ -41,7 +46,8 @@
    "lit": "esca_down",
    "right": false,
    "first_1s": "esca_down",
-   "per_second": "0/49"
+   "per_second": "0/49",
+   "odd": false
   },
   {
    "place": "male_toilet",
@@ -65,7 +71,8 @@
    "lit": "male_toilet",
    "right": true,
    "first_1s": "male_toilet",
-   "per_second": "47/49"
+   "per_second": "47/49",
+   "odd": false
   },
   {
    "place": "esca_up",
@@ -89,7 +96,8 @@
    "lit": "lift_stairs5",
    "right": false,
    "first_1s": "lift_stairs5",
-   "per_second": "0/49"
+   "per_second": "0/49",
+   "odd": false
   },
   {
    "place": "esca_down",
@@ -113,7 +121,8 @@
    "lit": "lift_stairs5",
    "right": false,
    "first_1s": "lift_stairs5",
-   "per_second": "0/49"
+   "per_second": "0/49",
+   "odd": false
   },
   {
    "place": "y5302",
@@ -137,7 +146,8 @@
    "lit": "y5302",
    "right": true,
    "first_1s": "y5302",
-   "per_second": "49/49"
+   "per_second": "49/49",
+   "odd": false
   },
   {
    "place": "female_toilet",
@@ -161,7 +171,8 @@
    "lit": "y5202",
    "right": false,
    "first_1s": "y5202",
-   "per_second": "3/49"
+   "per_second": "3/49",
+   "odd": false
   },
   {
    "place": "male_disabled_toilet",
@@ -185,7 +196,8 @@
    "lit": "male_disabled_toilet",
    "right": true,
    "first_1s": "male_disabled_toilet",
-   "per_second": "49/49"
+   "per_second": "49/49",
+   "odd": false
   },
   {
    "place": "lift_stairs5",
@@ -209,7 +221,8 @@
    "lit": null,
    "right": true,
    "first_1s": "lift_stairs5",
-   "per_second": "20/49"
+   "per_second": "20/49",
+   "odd": false
   },
   {
    "place": "disabled_toilet",
@@ -233,7 +246,8 @@
    "lit": "y4502",
    "right": false,
    "first_1s": "y4502",
-   "per_second": "3/49"
+   "per_second": "3/49",
+   "odd": false
   },
   {
    "place": "lt1a",
@@ -257,7 +271,8 @@
    "lit": null,
    "right": true,
    "first_1s": "lt1a",
-   "per_second": "24/49"
+   "per_second": "24/49",
+   "odd": false
   },
   {
    "place": "lt2b",
@@ -281,7 +296,8 @@
    "lit": "gate",
    "right": false,
    "first_1s": "gate",
-   "per_second": "0/49"
+   "per_second": "0/49",
+   "odd": false
   }
  ]
 }

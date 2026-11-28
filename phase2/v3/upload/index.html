@@ -392,6 +392,11 @@ function showResult(r) {
     if (r.correct != null) box.append(el('p', r.correct ? `✓ Right (${nice(r.truth, r.floor)})` : `✗ Wrong, you were at ${nice(r.truth, r.floor)}`, r.correct ? 'ok' : 'bad'));
     if (r.model_note) box.append(el('p', r.model_note, 'muted'));
   }
+  if (r.stands && r.stands.length) {            // PROCESS-LOG 99: every stand of 1 s or more inside a walk or a long recording
+    box.append(el('label', 'Where you stood (from the live code)'));
+    r.stands.forEach(s => box.append(el('div', `${s.t}–${s.until} s · ${s.floor}F · ${nice(s.top3[0][0], s.floor)} ${Math.round(s.top3[0][1] * 100)}%` +
+      (s.odd ? ' · not sure: compass reading unlike training' : s.lit ? ' · sure' : ' · maybe'), s.odd ? 'muted' : '')));
+  }
   if (r.device) box.append(el('p', 'Phone: ' + r.device, 'muted'));
 }
 
@@ -467,6 +472,7 @@ async function pollLive() {
   const mode = st.mode || 'waiting';
   $('livemode').textContent = mode === 'walking' ? `Walking · ${st.steps} steps` :
     mode === 'standing' ? `Standing ${st.still_s} s… (place at 1 s)` : mode === 'stop' ? `Stopped ${st.still_s} s` : 'Waiting for data';
+  if (st.note && mode === 'stop') $('livemode').textContent += ` · Not sure: ${st.note}`;   // PROCESS-LOG 99 guard
   if (st.floor_note) $('livemode').textContent += ` · Floor: ${st.floor_note}`;   // e.g. "pressure rose 0.62 hPa: moved down to 4F" (PROCESS-LOG 96)
   if (st.floor) $('floor').textContent = st.floor + 'F';
   const hadFix = fix && fix.id;
