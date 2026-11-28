@@ -46,6 +46,11 @@ WALK_CONFIRM_S = 1.0   # at a stop, motion must last 1 s before it counts as wal
 BARO_WAIT_S = 8.0      # a stop waits this long for the iPhone's late pressure (entry 28) before the no-pressure path
 WALK_FLOOR = True      # floor change while walking: 5 s median pressure 0.40 hPa off the floor reference for 5 s (entry 96)
 WALK_FLOOR_S = 5.0
+ODD_DIST = None        # set below from out/odd_dist.json: nearest-training distance above it = 'not sure' (entry 99)
+ODD_NOTE = ('compass reading unlike training here: hold the phone in your hand, flat, facing the door, '
+            'away from the laptop or metal')
+RESTART_S = 1.0        # phone time going back more than this = phyphox started a new play (clock at 0 again)
+STALL_S = 2.0          # measuring but no new samples this long: ask for the full buffer (a new play is below the old 'last')
 MAX_STOP_S = 60.0      # use at most the last 60 s of a stop (what the model was trained on)
 VOTE_AFTER_S = 10.0    # floor rule (d): ask the magnetic floor vote once a stop has lasted 10 s (several 2 s windows)
 POLL_S = 0.5
@@ -143,6 +148,12 @@ class Phyphox:
         self.last = {}
 
 
+try:                                                  # written by odd_dist.py (entry 99); missing = guard off
+    ODD_DIST = json.loads((ws.OUT / 'odd_dist.json').read_text())['odd_dist']
+except (OSError, ValueError, KeyError):
+    pass
+
+
 # ============================================================================ tracker
 class LiveTracker:
     def __init__(self, models, device='iPhone17,4', floor=5, graph=None):
@@ -168,8 +179,19 @@ class LiveTracker:
             self.session.set_floor(floor)
             self.state['floor'] = floor
 
+    def restarted(self, chunk):
+        """True if this chunk's clock went back: phyphox started a new play (entry 99)."""
+        return 'acc' in chunk and len(chunk['acc']) and len(self.data['acc'])             and chunk['acc'][0, 0] < self.data['acc'][-1, 0] - RESTART_S
+
+    def reset_data(self):
+        """Forget the samples of the previous play; keep the floor, the last place and the stop history."""
+        self.data = {s: np.empty((0, 2 if s == 'baro' else 4)) for s in SENSORS}
+        self.still_since = self.walk_since = self.stop = self.moving_since = self.jump_since = self.dot = None
+
     def add(self, chunk):
         with self.lock:
+            if self.restarted(chunk):                   # entry 99: old samples overlapped the new play's clock
+                self.reset_data()
             if 'acc' in chunk and len(self.data['acc']) and chunk['acc'][0, 0] - self.data['acc'][-1, 0] > GAP_S:
                 self.still_since = self.walk_since = self.stop = None
             for s, a in chunk.items():
@@ -185,8 +207,11 @@ class LiveTracker:
     def _guess(self, win, floor):
         """Place top-3 of the stand so far: the app's visit answer (mean over 2 s windows) once 2 s exist, before that
         the mean magnetic x/y/z of the stand fed to the same kNN (the 1 s estimate of entry 61)."""
+        self.odd = False
         if self.model is None or floor not in self.model.models or len(win['mag']) < 5:
             return []
+        if ODD_DIST is not None and self.model.kind == 'xyz':
+            self.odd = bool(self.model.nearest(win['mag'][:, 1:4].mean(0), floor)[0] > ODD_DIST)
         if win['mag'][-1, 0] - win['mag'][0, 0] >= ws.WINDOW_S:
             t3 = self.model.top3(win, floor, trim=0.0)
             if t3:
@@ -284,10 +309,10 @@ class LiveTracker:
                     st.update(floor=self.session.floor, floor_note=note)
             top3 = self._guess(win, self.session.floor)
             if top3:
-                lit = top3[0][0] if top3[0][1] >= ws.LIGHT_P and now - self.still_since >= LIT_AFTER_S else None
-                st.update(mode='stop', top3=top3, lit=lit, dot=None)
+                lit = top3[0][0] if top3[0][1] >= ws.LIGHT_P and now - self.still_since >= LIT_AFTER_S and not self.odd else None
+                st.update(mode='stop', top3=top3, lit=lit, dot=None, note=ODD_NOTE if self.odd else '')
                 self.anchor = (self.session.floor, top3[0][0])
-                rec = {'t': round(self.still_since, 1), 'floor': self.session.floor, 'top3': top3, 'lit': lit}
+                rec = {'t': round(self.still_since, 1), 'floor': self.session.floor, 'top3': top3, 'lit': lit, 'odd': self.odd}
                 if st['stops'] and st['stops'][-1]['t'] == rec['t']:
                     rec['first'], rec['first_s'] = st['stops'][-1].get('first', top3), st['stops'][-1].get('first_s')
                     st['stops'][-1] = rec
@@ -295,6 +320,25 @@ class LiveTracker:
                     rec['first'], rec['first_s'] = top3, round(now - self.still_since, 1)   # the first guess and its still seconds, for scoring
                     st['stops'] = (st['stops'] + [rec])[-self.keep_stops:]
             return dict(st)
+
+
+def stands(rec, models, device, floor):
+    """An uploaded recording with walking and standing (entry 99): stream it through LiveTracker like the phone
+    would and list every stand of 1 s or more with its place guess."""
+    tr = LiveTracker(models, device, floor, graph={})
+    tr.keep_stops = 10 ** 6
+    end = max(rec[s][-1, 0] for s in SENSORS if s in rec and len(rec[s]))
+    t0 = min(rec[s][0, 0] for s in SENSORS if s in rec and len(rec[s]))
+    for t in np.arange(t0, end + POLL_S, POLL_S):
+        tr.add({s: rec[s][(rec[s][:, 0] > t - POLL_S) & (rec[s][:, 0] <= t)] for s in SENSORS
+                if s in rec and ((rec[s][:, 0] > t - POLL_S) & (rec[s][:, 0] <= t)).any()})
+        tr.update()
+    out = []
+    for i, s in enumerate(tr.state['stops']):
+        nxt = tr.state['stops'][i + 1]['t'] if i + 1 < len(tr.state['stops']) else end
+        out.append({'t': round(s['t'] - t0, 1), 'floor': s['floor'], 'top3': s['top3'], 'lit': s['lit'], 'odd': s.get('odd', False),
+                    'until': round(min(nxt, end) - t0, 1)})
+    return out
 
 
 def save_recording(parts, device, started, folder=RECORDINGS):
@@ -317,7 +361,7 @@ def save_recording(parts, device, started, folder=RECORDINGS):
 def run(phone: Phyphox, tracker: LiveTracker, status: dict, stop_event: threading.Event, record_to=RECORDINGS):
     """Poll loop for a background thread. status gets 'connected', 'measuring', 'error', 'buffers',
     'recording' and 'last_recording' (each phyphox play..pause is saved to record_to)."""
-    session, rec, started = None, None, None
+    session, rec, started, quiet = None, None, None, 0.0
 
     def flush():
         nonlocal rec
@@ -338,7 +382,16 @@ def run(phone: Phyphox, tracker: LiveTracker, status: dict, stop_event: threadin
                 if session is not None:
                     phone.restart(); flush()
                 session = s.get('session')
+            elif tracker.restarted(chunk):                      # a full refetch (STALL_S) came back starting earlier
+                old_end = float(tracker.data['acc'][-1, 0])
+                if chunk['acc'][-1, 0] > old_end:               # same play, the network was only slow: keep the new part
+                    chunk = {k: v[v[:, 0] > old_end] for k, v in chunk.items() if (v[:, 0] > old_end).any()}
+                else:                                           # entry 99: a new play, clock back at 0 (same session id)
+                    flush()
             measuring = bool(s.get('measuring'))
+            quiet = quiet + POLL_S if measuring and 'acc' not in chunk else 0.0
+            if quiet >= STALL_S:                                # entry 99: a new play's samples sit below the old 'last'
+                phone.restart(); quiet = 0.0
             if measuring and rec is None:
                 rec, started = {k: [] for k in SENSORS}, time.time()
             if rec is not None:

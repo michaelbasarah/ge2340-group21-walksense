@@ -106,6 +106,7 @@ Contents:
 95. 28 Nov: 27-Nov iPhone 18 Pro stops added (session 27nov); held-out test 5/11 whole stop, floor 11/11
 96. 28 Nov: live mode: guess after 1 s still, floor waits for late pressure (replay floor 143 -> 167/170), floor switch while walking
 97. 28 Nov: the new app moved to phase2/v2/upload; phase2/new/upload back to main e642d0b
+99. 28 Nov: iPhone 18 Pro live trial: phyphox-restart bug froze every play after the first (fixed), phone held unlike training, not-sure guard, uploads list stands
 - Lessons learned
 - Open questions / next steps
 - See also `PROJECT-STORY.md` (repo root): the whole project as a readable narrative, with links to these entries
@@ -1746,6 +1747,51 @@ Contents:
 - **What changed because of it:** run the new version from `phase2/v2/upload/` (`python server.py --live http://<phone> --device iPhone19,2 --floor 5`).
 - **Links:** `phase2/v2/upload/`, `phase2/v2/upload/README.md`, `.gitignore`, `phase2/new/DEMO-RUNBOOK.md`; commits `5627217`, `e642d0b`; entries 95, 96.
 
+## 99. 28 Nov: why the iPhone 18 Pro live trial got every place wrong: a phyphox-restart bug (fixed), phone held unlike training, uploads read as one stop; "not sure" guard
+
+*(Numbered 99 because entry 98 is on branch `feat/v3-ui`, not yet on main.)*
+
+- **What we tried:** the user tested the iPhone 18 Pro (iPhone19,2) live and by upload in the v3 app: "it cannot detect where the position is at, it is wrong for all tests". They asked to find out why first, to make sure the iPhone 18 model trains on iPhone 18 data only, and to retest. Test data = the 4 live recordings of 28 Nov (`phase2/v3/live-trial-2026-11-28/recordings/`, entry 98). Truth from the user, from memory: 17:39 + 17:46 = canteen entrance -> Exit 10; 17:55 = the study room, staying; 18:02 = study room <-> Y5302 back and forth.
+- **Why:** the app had to be fixed before the demo; the cause was not known.
+- **How:**
+  - **Inventory of iPhone 18 Pro data.** Every manifest, label file and `~/Downloads` ZIP was searched for deviceModel iPhone19,2:
+    - Stops with a magnetometer: sesi1 27, 25nov 26, 25night 32, 27nov 11 = **96, all already in `ALL_SESSIONS`**.
+    - 14, 17 and 23 Nov: iPhone19,2 has accelerometer movement clips only (23, 23 and 37); their stops are iPhone17,4.
+    - The 19 iPhone19,2 ZIPs of 25-spots are byte-identical copies of 25nov.
+    - `~/Downloads` had none missing from the repo (834 repo ZIPs hashed).
+    - The model behind `--device iPhone19,2` was already ip18-only (`build_models` / `pick_model`). New `test_walksense.py` `IPhone18ModelTest` checks this (devices = {iPhone19,2}, 96 stops, "trained on this phone model").
+  - **Diagnosis**, read-only, on the 4 recordings and the v3 upload log:
+    - (1) Streamed back to back through the live code as the phone sent them.
+    - (2) Phone heading (`route.heading`), vertical / horizontal field and |a| std at still moments, against the training stops of the same places.
+    - (3) `phase2/v3/upload/uploads/log.jsonl` (the user's 7 uploads; local, not committed).
+  - **Fixes** (`phase2/v2/upload/live.py`):
+    - `LiveTracker.restarted()` and `reset_data()`: a chunk whose clock goes back more than 1 s = a new phyphox play. The old play's samples are dropped; the floor, the last place and the stop history are kept.
+    - In `run()`: 2 s of measuring with no new samples (`STALL_S`) -> full refetch (`phone.restart()`), because a new play's samples sit below the old `last` threshold. If the refetch ends later than the stored data it is the same play (slow network) and only the new part is kept; otherwise the old recording is saved (`flush()`).
+    - Guard: `PlaceModel.nearest()` (walksense.py, uT on the raw xyz windows); the stand's mean field further than `ODD_DIST` from every training window of the floor -> guess unlit, `note` "compass reading unlike training here: hold the phone in your hand, flat, facing the door, away from the laptop or metal".
+    - `ODD_DIST` rule, fixed before the trial was scored: the 99th percentile of the nearest distances of every 2 s window of every held-out iPhone19,2 stop (each session against the other sessions). `odd_dist.py` -> `out/odd_dist.json`; live.py reads it.
+    - Uploads: `server.py` adds `stands` (new `live.stands()`: the recording streamed through LiveTracker) for a walk or an upload over 70 s; `index.html` lists them and shows the guard note in the live line.
+    - Tests: `test_live.py`'s fake phone now does two plays with the clock back at 0 and the same session id; asserts all 4 stops, floors 5,5,4,4 and 2 saved ZIPs with time increasing. New `replay_trial.py` -> `out/trial_2026-11-28.json`: old code (commit `1a73f02`, loaded from git) vs new, back to back vs each play alone. It reads the recordings from `origin/feat/v3-ui` when `phase2/v3` is not checked out.
+- **Result:**
+  - **Bug (`out/trial_2026-11-28.json`).** Stands found back to back, old code -> new: 17:39 6 -> 6, **17:46 0 -> 15, 17:55 0 -> 9, 18:02 0 -> 1**. New back to back = each play alone on all 4. Before the fix, every play after the first froze on the first play's last answer. The 18:02 file also had a clock jump (starts at 81.1 s, then 0): the same bug in the saved recording.
+  - **Uploads (`log.jsonl`).** The 17:46 and 17:55 recordings were read as one walk (cadence 0.99 and 1.04) and got no place. 17:39 was read as one 128.8 s stop: Exit 5 door 0.756, against the user's truth "canteen" (marked wrong). The same 17:39 file was uploaded 5 times.
+  - **Phone held unlike training.** Training iPhone19,2 stops: |a| std p5/p50/p95 0.055/0.129/0.259, vertical field -44.7 to +8.9 uT.
+    - 17:39 standing: |a| std 0.02 to 0.03 (lying on a surface), heading 266 deg (canteen trained 329 to 341 deg), vertical field about 0 uT.
+    - 18:02: still for the whole play (|a| std 0.01 to 0.03), vertical field -79 to -81 uT, heading 132 to 133 deg.
+    - Where the phone faced the trained way, the place matched the training: 17:55 at 11 s SR9 (heading 128, trained 105 to 136); 17:46 and 17:55 Y5302 stands (heading 234 to 260, trained 230 to 234).
+    - Heading-free features are not a way out: tilt 13/32 vs xyz 23/32 on 25night (`out/eval.json`).
+  - **Recording order.** By the sensors, 17:55 has walking and alternates SR9 / Y5302, and 18:02 never moves. That is the reverse of the user's memory. The 17:46 play also has SR9 / Y5302 stands, not only canteen -> Exit 10. With only the user's start places as truth, no accuracy number is given for the trial.
+  - **Guard.** `odd_dist` 22.941 uT (2,305 windows; per-session p99 sesi1 16.556, 25nov 21.182, 25night 72.891, 27nov 22.555). Trial stands flagged not sure: 17:39 4 of 6, 17:46 1 of 15, 17:55 0 of 9, 18:02 1 of 1. Held-out 27nov: 0 of 11 flagged (`out/ip18_27nov_test.json`; its wrong answers are not unusual readings).
+  - **Retest of the held-out 27-Nov stops (`eval_27nov.py`):** unchanged, 5/11 whole stop, 9/11 top-3, floor 11/11. Same data, same model.
+  - **Tests:** `test_live.py` OK (219.1 s); `test_walksense.py` + `test_search.py` 40 OK (278.0 s).
+- **Outcome:** cause found and the main bug fixed. Failures and dead ends:
+  - (1) The first guard measured distance in the kNN's scaled units (threshold 1.273). A few extreme training windows make the scale 31 to 46 uT wide, so the 18:02 reading (z -78 uT) was at 1.18 and not flagged. Changed to uT on the raw windows, same 99th-percentile rule, recomputed before scoring the trial again.
+  - (2) The first two replays used a different chunk start for "alone", so they disagreed; fixed to the same chunking.
+  - (3) `test_live` first missed play 2's first stop: the 2 s stall wait was counted in polls, which at the test's 20x speed (and a slow machine) is about a minute of phone time. The test now scales `STALL_S` like `POLL_S`.
+  - (4) **Not done:** the guard's cost on the 170-stop replay (`replay_1s.py`). It was started, and Claude Code stopped it for low memory; `out/live_1s_replay.json` is still the entry-96 file.
+  - (5) The guard cannot make a phone lying on a laptop right; it only says "not sure".
+- **What changed because of it:** live mode keeps following after a new phyphox play. An odd compass reading shows "not sure" instead of a confident wrong place. Uploads of walks list where you stood. README: hold the phone in your hand, flat, facing the door, away from the laptop.
+- **Links:** `phase2/v2/upload/live.py`, `walksense.py`, `server.py`, `index.html`, `odd_dist.py`, `replay_trial.py`, `eval_27nov.py`, `test_live.py`, `test_walksense.py`, `README.md`, `out/odd_dist.json`, `out/trial_2026-11-28.json`, `out/ip18_27nov_test.json`; entries 95, 96, 97, 98.
+
 ## Lessons learned
 
 - **Same-recording splits give fake accuracy.** 94% (pilot) became 78% on later revisits and 18 to 24% on another day, for the same kind of features. Always report the honest split and label the leaky one as leaky.
@@ -1826,8 +1872,12 @@ Contents:
 - **A loader that skips missing data silently gives a plausible wrong file.** In a fresh worktree the day-3 loader took session 25spots as empty (its gitignored sensor folders were absent), `baseline.py` still said all rows match and wrote different thresholds; only the `git diff` of `out/baseline.json` showed it (entry 94). After any rerun in a new tree, diff the committed outputs and expect them to be identical before trusting them.
 - **A capped list can look like a missed detection.** The live replay first scored 156 of 170 stops found with the 1 s rules; the tracker keeps only its last 50 stops and the shorter rule produced more, so early stops were dropped before scoring (entry 96). Score from a full history, not from what the page keeps.
 
+- **A new run of the sensor app restarts its clock.** Code that only checked for forward gaps mixed two plays with overlapping timestamps and froze (entry 99). Test a live reader with a restart, not only one continuous stream.
+- **Check how the phone was held before blaming the model.** Two of the four trial plays had the phone lying on a surface, one beside something magnetic (vertical field -80 uT); where it was held like in training, the places matched (entry 99).
+
 ## Open questions / next steps
 
+- **iPhone 18 Pro live walk (entry 99):** redo it with the phone in hand, flat, facing the door, away from the laptop, VPN quit, and write down each stand's place and time; then score it. Run `replay_1s.py` for the guard's cost when memory allows.
 - **iPhone 18 Pro, 27 Nov (entries 95, 96):** the held-out 27-Nov stops score 5/11 (6 confident wrong answers); who recorded them and how the phone was held is not written down. The 1 s live rules and the walking floor switch need a real walk with the iPhone 18 Pro (`--device iPhone19,2`), scored from `recordings/`; the walking floor switch has no evidence for or against yet.
 - **Floor rule (d) in the app (entry 90):** on for iPhones; for a55 / a56 / S24 it stays off (`WALKSENSE_FLOOR_VOTE_NO_BARO=1` turns it on) until a held-out session with a healthy Android magnetometer shows a gain over "start floor kept". The live version asks the vote after 10 s of a stop: scored only on a replay, not on a real walk. `floor/baseline.py` and `results-pack/build.py` read `eval.json` `floor_tracking` (now the (d) default; R0 is in `floor_tracking_by_rule`) and the renamed a56 keys: update them when the results pack is rebuilt.
 - **Phone opening the app page when the server runs in WSL (entry 90 README):** Windows port forwarding or mirrored networking are documented but untried.

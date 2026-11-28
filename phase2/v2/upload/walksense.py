@@ -243,16 +243,24 @@ class PlaceModel:
     """Magnetic kNN per floor, trained on the stops of one phone model (plus the floor vote of rule (d) on xyz)."""
 
     def __init__(self, stops, kind='xyz'):
-        self.kind, self.models, self.places = kind, {}, {}
+        self.kind, self.models, self.places, self.raw = kind, {}, {}, {}
         for floor in sorted({s['floor'] for s in stops}):
             X, y = [], []
             for s in (s for s in stops if s['floor'] == floor):
                 f = stop_features(s['rec'], kind)
                 X.append(f); y += [s['place']] * len(f)
             X = np.vstack(X)
+            self.raw[floor] = X
             self.models[floor] = make_model('knn', len(y)).fit(X, y)
             self.places[floor] = sorted(set(y))
         self.floor_vote = FloorVote(stops) if kind == 'xyz' else None
+
+    def nearest(self, X, floor):
+        """Distance (uT, raw features) from each row of X to its nearest training window on this floor (entry 99:
+        a large distance = a reading unlike anything trained, e.g. the phone next to a laptop). Raw, not the kNN's
+        scaled units: a few extreme training windows make the scale 31 to 46 uT wide."""
+        X, R = np.atleast_2d(X), self.raw[floor]
+        return np.array([np.sqrt(((R - x) ** 2).sum(1)).min() for x in X])
 
     def vote_floor(self, rec, trim=TRIM_S):
         return self.floor_vote.vote(rec, trim) if self.floor_vote is not None else None

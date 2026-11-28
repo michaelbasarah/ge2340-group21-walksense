@@ -16,6 +16,7 @@ from pathlib import Path
 
 import numpy as np
 
+import live
 import walksense as ws
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'new' / 'smoothing'))
@@ -53,7 +54,8 @@ def main():
         first_ok += first == st['place']; sec_hits += hits; sec_n += n
         rows.append({'place': st['place'], 'true_floor': st['floor'], 'floor': res['floor'], 'floor_note': res['floor_note'],
                      'top3': res['top3'], 'lit': res['lit'], 'right': res['correct'], 'first_1s': first,
-                     'per_second': f'{hits}/{n}'})
+                     'per_second': f'{hits}/{n}',
+                     'odd': bool(live.ODD_DIST is not None and model.nearest(st['rec']['mag'][:, 1:4].mean(0), st['floor'])[0] > live.ODD_DIST)})
     n = len(rows)
     out = {'what': __doc__.strip().splitlines()[0], 'train_sessions': list(TRAIN), 'test_session': TEST, 'device': DEVICE,
            'n_train_stops': sum(1 for _ in ws.training_stops(device=DEVICE, sessions=TRAIN, exclude=ws.TRAIN_EXCLUDE)),
@@ -63,6 +65,8 @@ def main():
            'lit': sum(r['lit'] is not None for r in rows), 'lit_right': sum(r['lit'] == r['place'] for r in rows),
            'first_1s_top1': f'{first_ok}/{n}', 'per_second_top1': f'{sec_hits}/{sec_n}',
            'per_second_top1_acc': round(sec_hits / sec_n, 3) if sec_n else None,
+           'odd_guard': {'odd_dist': live.ODD_DIST, 'flagged': sum(r['odd'] for r in rows),
+                         'flagged_wrong': sum(r['odd'] and not r['right'] for r in rows)},
            'floor_right': f"{sum(r['floor'] == r['true_floor'] for r in rows)}/{n}", 'floor_rule': session.rule,
            'stops': rows}
     ws.OUT.mkdir(exist_ok=True)
