@@ -13,6 +13,8 @@ reach), otherwise common names are tried; `probe` shows what was found.
 Rules (all checked on the 24-Nov iPhone data, PROCESS-LOG entry 26):
   standing = |acc| std over the last 3 s < 0.4 m/s^2 (stops 95% <= 0.29, walks >= 0.8)
   a stop is named once the last 3 s are still (3 s of stop gives the same top-1 as 10 s; entry 27)
+  between stops the pressure is watched on every update, walking or standing: 0.40 hPa off the floor's reference switches
+  the floor at once; while pressure moves (a ride) the point is locked (PROCESS-LOG entry 103)
   the floor is updated once per stop from its median pressure (27/27 and 26/26); under floor rule (d) (default,
   PROCESS-LOG 90) a stop without pressure, or one of the first stops after a 15-min gap, also asks the magnetic
   floor vote once it has lasted VOTE_AFTER_S (2 confident votes in a row switch the floor)
@@ -44,8 +46,11 @@ NAME_AFTER_S = 1.0     # seconds of stillness before the first place guess = a g
 LIT_AFTER_S = 3.0      # the red circle may light only after 3 s still (the tested 3 s rule); before that the guess shows unlit
 WALK_CONFIRM_S = 1.0   # at a stop, motion must last 1 s before it counts as walking (one shuffle does not end the stop)
 BARO_WAIT_S = 8.0      # a stop waits this long for the iPhone's late pressure (entry 28) before the no-pressure path
-WALK_FLOOR = True      # floor change while walking: 5 s median pressure 0.40 hPa off the floor reference for 5 s (entry 96)
-WALK_FLOOR_S = 5.0
+WALK_FLOOR = True      # pressure watch on every update, walking or standing (Session.watch_pressure, entry 103)
+WATCH_S = 3.0          # it looks at the median of the last 3 s of pressure
+RIDE_HPA = 0.08        # riding = that median moved more than this against the 3 s before it (Michael's live.rides limit)
+LOCK_S = 8.0           # the point stays locked this long: ~3.3 s late pressure + WATCH_S + margin (entry 103)
+CONNECTORS = {5: {'esca_down', 'lift_stairs5'}, 4: {'esca_up', 'lift_stairs5'}}   # places where a ride can start, per floor
 ODD_DIST = None        # set below from out/odd_dist.json: nearest-training distance above it = 'not sure' (entry 99)
 ODD_NOTE = ('compass reading unlike training here: hold the phone in your hand, flat, facing the door, '
             'away from the laptop or metal')
@@ -168,16 +173,79 @@ class LiveTracker:
         self.walk_since = None
         self.stop = None              # current stop: {'start', 'floor_done'}
         self.moving_since = None      # phone time the motion at a stop began (WALK_CONFIRM_S)
-        self.jump_since = None        # phone time the walking pressure first sat a floor away (WALK_FLOOR)
+        self.point = None             # the last confident place (floor, place), or the arrival guess after a floor change
+        self.point_guess = False      # True = arrival guess: nobody has lit a place on the new floor yet
+        self.pending = None           # a different place lit while the point sits at a connector: (place, since)
+        self.arrival = None           # function(point, new floor) -> place where you arrive, or None (set by server.py)
+        self.floor_seq = 0            # counts floor changes: the page refreshes when it moves
+        self.at_point = -np.inf       # phone time a stand last agreed with the point
+        self.first = None             # first guess of a stand that a floor change cut in two (for scoring)
+        self._clear_ride()
         self.keep_stops = 50          # stops kept in state (the page); replay keeps all to score them
         self.state = {'mode': 'waiting', 'steps': 0, 'still_s': 0.0, 'top3': [], 'lit': None,
-                      'floor': floor, 'floor_note': '', 'stops': [], 'now': None}
+                      'floor': floor, 'floor_note': '', 'stops': [], 'now': None,
+                      'riding': None, 'locked': False, 'point': None, 'floor_seq': 0}
         self.lock = threading.Lock()
 
     def set_floor(self, floor):
         with self.lock:
+            before = self.session.floor
             self.session.set_floor(floor)
-            self.state['floor'] = floor
+            b = self.data['baro']                       # "I'm on 4F / 5F": the pressure now is this floor's reference
+            if len(b):
+                self.session.recent = [float(np.median(b[b[:, 0] > b[-1, 0] - WATCH_S, 1]))]
+            if floor != before:
+                self._floor_changed(float(self.data['acc'][-1, 0]) if len(self.data['acc']) else 0.0)
+            fresh = self.fresh_from
+            self._clear_ride()                          # set by hand: nothing to settle
+            self.fresh_from = fresh
+            self.state.update(floor=floor, floor_note=f'floor set by hand to {floor}F')
+            self._publish(0.0)
+
+    def forget_point(self):
+        with self.lock:
+            self.point, self.pending = None, None
+            self.state['point'] = None
+
+    def _clear_ride(self):
+        self.ride = self.ride_done = None    # 'up' / 'down' while pressure moves; ride_done = the way that already switched
+        self.lock_until = 0.0                # phone time until which the point stays locked after a ride
+        self.settle_until = 0.0              # phone time (pressure) until which the new floor's reference follows the ride
+        self.fresh_from = -np.inf            # a stand never starts before this (the last floor change)
+
+    def _floor_changed(self, now):
+        """The floor just changed: forget the ride's samples (a stand starts now), point = where you arrive (a guess)."""
+        old, stops = self.point, self.state['stops']
+        if stops and self.still_since is not None and stops[-1]['t'] == round(self.still_since, 1):
+            self.first = (stops[-1]['first'], stops[-1]['first_s'])      # this stand goes on, on the new floor: no second entry
+            self.state['stops'] = stops[:-1]
+        self.still_since = self.walk_since = self.stop = self.moving_since = self.dot = self.anchor = None
+        self.pending, self.ride_done, self.ride, self.lock_until = None, self.ride, None, 0.0
+        self.fresh_from, self.settle_until = now, now + LOCK_S
+        place = self.arrival(old, self.session.floor) if self.arrival and old else None
+        self.point, self.point_guess = ((self.session.floor, place) if place else None), bool(place)
+        self.floor_seq += 1
+        self.state.update(top3=[], lit=None, dot=None, steps=0, still_s=0.0)
+
+    def _armed(self):
+        """The point is a confident place where a ride can start."""
+        return bool(WALK_FLOOR and self.point and not self.point_guess and self.point[0] == self.session.floor
+                    and self.point[1] in CONNECTORS[self.session.floor])
+
+    def _publish(self, now):
+        p = self.point
+        leaving = self._armed() and 0 <= now - self.at_point < LOCK_S     # just left an escalator / lift: maybe riding
+        self.state.update(riding=self.ride, locked=bool(self.ride or now < self.lock_until or self.pending or leaving), floor_seq=self.floor_seq,
+                          point={'floor': p[0], 'place': p[1], 'guess': self.point_guess} if p else None)
+
+    def _propose(self, place, now):
+        """A stand lit this place. It becomes the point, except next to a ride: from an escalator or lift a different
+        place waits LOCK_S, because a ride shows in the pressure only 5 to 7 s after it starts."""
+        new = (self.session.floor, place)
+        if self._armed() and new != self.point:
+            self.pending = (new, self.pending[1] if self.pending else now)     # one wait, also if the model flips between places
+            return
+        self.point, self.point_guess, self.pending = new, False, None
 
     def restarted(self, chunk):
         """True if this chunk's clock went back: phyphox started a new play (entry 99)."""
@@ -186,7 +254,9 @@ class LiveTracker:
     def reset_data(self):
         """Forget the samples of the previous play; keep the floor, the last place and the stop history."""
         self.data = {s: np.empty((0, 2 if s == 'baro' else 4)) for s in SENSORS}
-        self.still_since = self.walk_since = self.stop = self.moving_since = self.jump_since = self.dot = None
+        self.still_since = self.walk_since = self.stop = self.moving_since = self.dot = self.pending = None
+        self.at_point = -np.inf
+        self._clear_ride()                              # its times are on the old play's clock
 
     def add(self, chunk):
         with self.lock:
@@ -220,28 +290,30 @@ class LiveTracker:
         p = m.predict_proba(win['mag'][:, 1:4].mean(0)[None, :])[0]
         return [(str(m.classes_[i]), round(float(p[i]), 3)) for i in np.argsort(-p)[:3]]
 
-    def _walk_floor(self):
-        """While walking: the last WALK_FLOOR_S of pressure sat FLOOR_JUMP_HPA off this floor's reference for
-        WALK_FLOOR_S -> the floor tracker's own step (R0 / d) with that pressure. Returns its note, '' otherwise."""
+    def _watch_pressure(self, now):
+        """Every update, walking or standing: is pressure moving (a ride), and has it moved a floor? Returns the floor
+        tracker's note when the floor just changed, '' otherwise."""
         s, b = self.session, self.data['baro']
-        if not s.recent or not len(b) or (s.rule == 'd' and self.device in ws.BARO_IGNORED):
-            self.jump_since = None
+        if len(b) == 0 or (s.rule == 'd' and self.device in ws.BARO_IGNORED) or now - b[-1, 0] > 2 * LOCK_S:
+            self.ride = None                                    # no pressure, or it stopped coming
             return ''
         t_b = float(b[-1, 0])
-        w = b[b[:, 0] > t_b - WALK_FLOOR_S, 1]
-        if len(w) < 3:
+        new, old = b[b[:, 0] > t_b - WATCH_S, 1], b[(b[:, 0] > t_b - 2 * WATCH_S) & (b[:, 0] <= t_b - WATCH_S), 1]
+        if len(new) < 2:
             return ''
-        p = float(np.median(w))
-        d = p - float(np.median(s.recent))
-        if not ((d > ws.FLOOR_JUMP_HPA and s.floor == 5) or (d < -ws.FLOOR_JUMP_HPA and s.floor == 4)):
-            self.jump_since = None
-            return ''
-        if self.jump_since is None:
-            self.jump_since = t_b
-        if t_b - self.jump_since < WALK_FLOOR_S:
-            return ''
-        self.jump_since = None
-        return s.pressure_step(p, p, t_b, 0.0, is_stop=False)
+        p, way = float(np.median(new)), None
+        if len(old) >= 2 and abs(p - float(np.median(old))) > RIDE_HPA:
+            way = 'down' if p > float(np.median(old)) else 'up'
+        if way and way != self.ride_done:
+            self.ride, self.ride_done, self.pending, self.lock_until = way, None, None, now + LOCK_S
+        else:
+            self.ride = None
+            if not way:
+                self.ride_done = None
+        if t_b < self.settle_until and s.recent:                # the ride may still be ending: the reference follows it
+            r = float(np.median(s.recent))
+            s.recent = [max(r, p) if s.floor == 4 else min(r, p)]
+        return s.watch_pressure(p, t_b)
 
     def update(self):
         with self.lock:
@@ -254,11 +326,19 @@ class LiveTracker:
             st = self.state
             st['now'] = round(now, 1)
             self.moving_since = (self.moving_since if self.moving_since is not None else now) if moving else None
-            if moving and self.stop is not None and now - self.moving_since < WALK_CONFIRM_S:
+            note = self._watch_pressure(now) if WALK_FLOOR else ''
+            if note:                                            # escalator, stairs or lift: the new floor at once
+                self._floor_changed(now)
+                st.update(floor=self.session.floor, floor_note=note)
+            if self.pending and not self.ride and now >= self.lock_until and now - self.pending[1] >= LOCK_S:
+                self.point, self.point_guess, self.pending = self.pending[0], False, None      # no ride came: move on
+            locked = bool(self.ride or now < self.lock_until)
+            self._publish(now)
+            if moving and self.stop is not None and self.moving_since is not None and now - self.moving_since < WALK_CONFIRM_S:
                 moving = False                                  # one shuffle at a stop: still the same stop
             if moving:
                 if self.stop is not None or self.walk_since is None:
-                    self.walk_since, self.stop = now, None
+                    self.walk_since, self.stop, self.first = now, None, None
                     self.dot = route.Dot(self.graph, *self.anchor) if self.anchor and self.anchor[0] == self.session.floor else None
                 self.still_since = None
                 w = acc[acc[:, 0] >= self.walk_since]
@@ -270,15 +350,10 @@ class LiveTracker:
                     xy = self.dot.xy(pos) if pos else None
                     if xy:
                         dot = {'x': round(xy[0], 1), 'y': round(xy[1], 1), 'floor': self.dot.floor, 'from': pos[0], 'to': pos[1]}
-                note = self._walk_floor() if WALK_FLOOR else ''
-                if note:                                        # escalator / stairs: show the new floor at once
-                    self.dot = dot = None                       # the dot waits for the next stand on the new floor
-                    st.update(floor=self.session.floor, floor_note=note)
-                st.update(mode='walking', still_s=0.0, steps=steps, dot=dot)
+                st.update(mode='walking', still_s=0.0, steps=steps, dot=None if st['locked'] else dot)
                 return dict(st)
-            self.jump_since = None
             if self.still_since is None:
-                self.still_since = now - MOTION_S               # the whole last MOTION_S were already still
+                self.still_since = max(now - MOTION_S, self.fresh_from)    # the whole last MOTION_S were already still
             st['still_s'] = round(now - self.still_since, 1)
             if now - self.still_since < NAME_AFTER_S:
                 st['mode'] = 'standing'
@@ -286,7 +361,8 @@ class LiveTracker:
             win = self._window(max(self.still_since, now - MAX_STOP_S), now)
             if self.stop is None:
                 self.stop = {'start': self.still_since, 'floor_done': False}
-            if not self.stop['floor_done']:                     # floor once per stop, once its pressure has arrived
+            if not self.stop['floor_done'] and not self.ride:   # floor once per stop, once its pressure has arrived (not mid-ride)
+                before = self.session.floor
                 p = win['baro'][:, 1] if len(win['baro']) else None
                 ignored = self.session.rule == 'd' and self.device in ws.BARO_IGNORED
                 waited = now - self.still_since >= BARO_WAIT_S or self.device in ws.NO_BAROMETER
@@ -301,23 +377,44 @@ class LiveTracker:
                 if note is not None:
                     self.stop['floor_done'] = True
                     st.update(floor=self.session.floor, floor_note=note)
+                    if self.session.floor != before:
+                        self._floor_changed(now)
+                        self._publish(now)
+                        st['mode'] = 'standing'
+                        return dict(st)
             if self.session.vote_pending and now - self.still_since >= VOTE_AFTER_S and len(win['mag']) >= 20:
                 v = self.model.vote_floor(win, trim=0.0) if self.model else None      # once per stop
+                before = self.session.floor
                 note = self.session.apply_vote(*v) if v else ''
                 self.session.vote_pending = False
                 if note:
                     st.update(floor=self.session.floor, floor_note=note)
+                if self.session.floor != before:                # the stand was on this floor all along: keep its samples
+                    keep = (self.still_since, self.stop)
+                    self._floor_changed(now)
+                    self._clear_ride()
+                    self.still_since, self.stop = keep
+            if locked:                                          # riding, or just after a ride that changed nothing
+                st['mode'] = 'stop'
+                return dict(st)
             top3 = self._guess(win, self.session.floor)
             if top3:
                 lit = top3[0][0] if top3[0][1] >= ws.LIGHT_P and now - self.still_since >= LIT_AFTER_S and not self.odd else None
-                st.update(mode='stop', top3=top3, lit=lit, dot=None, note=ODD_NOTE if self.odd else '')
+                if lit:
+                    self._propose(lit, now)
+                if self.point == (self.session.floor, top3[0][0]):
+                    self.at_point, self.pending = now, None
+                self._publish(now)
+                st.update(mode='stop', top3=top3, lit=lit if self.point == (self.session.floor, lit) else None, dot=None,
+                          note=ODD_NOTE if self.odd else '')
                 self.anchor = (self.session.floor, top3[0][0])
                 rec = {'t': round(self.still_since, 1), 'floor': self.session.floor, 'top3': top3, 'lit': lit, 'odd': self.odd}
                 if st['stops'] and st['stops'][-1]['t'] == rec['t']:
                     rec['first'], rec['first_s'] = st['stops'][-1].get('first', top3), st['stops'][-1].get('first_s')
                     st['stops'][-1] = rec
                 else:
-                    rec['first'], rec['first_s'] = top3, round(now - self.still_since, 1)   # the first guess and its still seconds, for scoring
+                    rec['first'], rec['first_s'] = self.first or (top3, round(now - self.still_since, 1))   # the first guess and its still seconds, for scoring
+                    self.first = None
                     st['stops'] = (st['stops'] + [rec])[-self.keep_stops:]
             return dict(st)
 

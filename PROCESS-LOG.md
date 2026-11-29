@@ -111,6 +111,7 @@ Contents:
 100. 29 Nov: the 28-Nov late-night iPhone 18 Pro re-run replays clean through the live code: floor 5<->4 tracked, 0 "not sure"; 7 recordings committed
 101. 29 Nov: Phase 2 presentation deck (`phase2/presentation/`) — HTML slides, visualization-led, 3 interactive viz + our analysis figures; handoff notes for the team
 102. 30 Nov: corrections to entries 95, 96 and 99 (cause not proven, circular place match, guard changed after seeing the trial)
+103. 30 Nov: v3: faster floor switch, point locked while riding, step and map switch with the floor, "near" search fixed (recordings only, Gemini not called)
 - Lessons learned
 - Open questions / next steps
 - See also `PROJECT-STORY.md` (repo root): the whole project as a readable narrative, with links to these entries
@@ -1843,6 +1844,38 @@ Contents:
 - **What changed because of it:** this entry, the withdrawn mark in "Lessons learned", the open questions, and the v3 `odd_dist.py` docstring. No code behaviour and no output file changed; no test was run.
 - **Links:** `phase2/v3/upload/odd_dist.py`, `out/trial_2026-11-28.json`, `replay_trial.py`; branch `fix/live-ip18`; entries 95, 96, 99, 100.
 
+## 103. 30 Nov: v3: floor switch on every update, point locked while riding, step and map switch with the floor, "near" search fixed
+
+- **What we tried:** the user asked to improve the LLM search, switch the step as soon as the floor changes, lock the point when going up or down until the next point is confident (a few seconds to detect), and refresh as soon as 4F is detected. v3 only (`feat/v3-ui`).
+- **Why:** the floor switched late, the drawn place hopped or vanished during a ride, the map and the next step stayed on the old floor, and "near" questions were answered from the wrong place.
+- **How:**
+  - **Runtime:** Smart App Control blocks the old venv's Python. With the user's OK, pandas and matplotlib (and their small dependencies) were installed into a separate folder for the user's Python 3.14.6 (numpy 2.5.4, scikit-learn 1.9.1). Before any edit, `eval_27nov.py` gave a file byte-identical to the committed one.
+  - **Baseline first:** `replay_rides.py` and `replay_lock_cost.py` run on the unedited code (`out/rides_2026-11-30_before.json`, `out/lock_cost_2026-11-30_before.json`). Rides: 4 in the 28-Nov night plays and the 4 of Michael's 27-Nov capture (read from `origin/fix/live-ip18`), pressure 3.3 s late.
+  - **Tracker** (`live.py`, `walksense.py`): `Session.watch_pressure` ported from Michael's `fix/live-ip18` (`81a4985`), on every update; it replaces `_walk_floor`, which ran only while walking and needed a 5 s median for 5 s. Riding = the 3 s median moved over 0.08 hPa against the 3 s before (Michael's limit). Point lock, arrival guess, fresh stand, `floor_seq`.
+  - **Server / page:** `search.arrival` (connector end on the new floor), `tracked_place` uses the tracker's point, `index.html` follows `floor_seq`, polls every 0.5 s, drops late replies.
+  - **Search** (`search.py`): prompt `v3-near`, `nearest_near`, offline near words. `match.py` unchanged.
+- **Result:**
+  - **Floor switch after the end of the ride** (before -> after): 20261128-231922 down 5.4 -> 2.4 s (after its start 14.0 -> 11.0 s); 20261128-231922 up 12.3 -> 1.3 s (after its start 24.0 -> 13.0 s); 20261128-232733 down 9.7 -> 2.7 s (after its start 17.2 -> 10.2 s); 20261128-233055 up 8.0 -> 1.5 s (after its start 19.7 -> 13.2 s); michael_27nov_fu down 7.6 -> 1.6 s (after its start 21.5 -> 15.5 s); michael_27nov_fu up 8.9 -> 2.4 s (after its start 21.7 -> 15.2 s); michael_27nov_fu down 0.3 -> 1.3 s (after its start 13.1 -> 14.1 s); michael_27nov_fu up 7.7 -> 1.2 s (after its start 22.7 -> 16.2 s). All 8 the right way. The ride is seen 5.5 to 6.7 s after it starts. The 4 plays without a ride: no switch and no ride state.
+  - **Seconds without any point** around the 8 rides: 9.5 -> 0.0.
+  - **Held-out stops** (96, `out/lock_cost_2026-11-30.json`): identical before and after: floor 93, top-1 64, top-3 79, lit 74 with 55 right. This does not measure the lock on the drawn point. Locked time: 20261128-231922 23.0 of 459.5 s; 20261128-232733 47.0 of 140.5 s; 20261128-233055 30.0 of 337.0 s; michael_27nov_full_1830 259.0 of 1170.0 s; 20261128-231419 27.0 of 182.0 s; 20261128-231758 21.0 of 34.0 s; 20261128-233037 0.0 of 12.0 s; 20261128-233743 0.0 of 99.5 s (standing at the lift or escalator itself counts as locked).
+  - **Page** (`out/page_ride_check_2026-11-30.txt`, headless Chrome, fake phone, 231922 down): point held on the escalator until 4F, then map, arrival point, route and next step switch in one step, with From = Canteen and From = Current location; no page errors.
+  - **Search, no Gemini:** offline 96/128 from the Canteen (dev 46/66, test 50/62); on every one of the 128 queries the answer is the same as before, from 3 starts (`out/search_v3_vs_b5aefa2.txt`). Near queries offline 19/20 (`near_queries.csv`, written by the same agent as the rule, so not an independent test); the miss ("which exit is nearest to y5202") is left as it is.
+  - **Tests:** test_walksense, test_live, test_live_ride (new) and test_search: 64 OK (332.9 s). The new ride tests fail on the old tracker.
+- **Outcome:** done on recordings; **not tried on a real phone, and Gemini was not called** (no key on this laptop), so there is no Gemini accuracy for `v3-near`. Failures on the way (the numbers in (2) and (5), of intermediate code, were seen on the console only; their files were overwritten by the final runs):
+  - (1) The plan's bar "every ride switches earlier" is **missed by one of 8**: Michael's third ride went from 0.3 to 1.3 s after its end. Not tuned away.
+  - (2) The first version lost 5 of 93 held-out floor answers (93 -> 88): after a switch the stand's first part stayed as a phantom stop on the old floor. Fixed in the tracker; the scorer is unchanged.
+  - (3) "I'm on 4F" wiped the fresh-stand mark (found by a new test).
+  - (4) `test_live` failed (first guess 2.5 s against 2 s): after a switch the fresh stand needs 1 s plus one poll, and a poll there is about 2.5 phone seconds (`out/first_guess_2026-11-30.txt`). The bound of that one stop now follows the poll; `test_live_ride` pins 1.5 s at the real 0.5 s polling. Before, the guess at 1 s was for the wrong floor.
+  - (5) In the first page check the dot replaced the locked point for 5 s before the ride was visible, and the old step stayed for 0.7 s. Both fixed.
+  - (6) `test_search` had one failure before any edit: the stale cache key `v2` since entry 98.
+  - (7) The plan's table quoted one-off numbers about 1 s off in places; the file's numbers above replace them.
+- **What we found on the way:**
+  - The app threw away correct Gemini answers: with a faked reply y5302 for "a classroom near the male toilet" the app answered male_toilet, because the toilet rule ran after Gemini. The 124/128 (entry 75) is prompt v1; `v2-map` was never scored.
+  - **Entry 100:** each night play was replayed from 5F, but 232733 ends on 4F and 233055 starts with a ride up (pressure falls). So 233037 and the start of 233055 were probably on 4F and compared with 5F places. `out/trial_2026-11-28-night.json` is left as it is.
+  - The place right after the ride is as uncertain as before: in 231922 the model lights Exit 5 3 s after arriving (truth not known).
+- **What changed because of it:** see How. `check_gemini_fromto.py` still writes the old `v2` cache key (stale since entry 98, not touched).
+- **Links:** `phase2/v3/upload/`: `live.py`, `walksense.py`, `server.py`, `search.py`, `index.html`, `replay_rides.py`, `replay_lock_cost.py`, `eval_gemini_v3.py`, `near_queries.csv`, `test_live_ride.py`, `test_live.py`, `test_search.py`, `out/`; branch `fix/live-ip18` (`81a4985`); entries 96, 98, 99, 100, 102.
+
 ## Lessons learned
 
 - **Same-recording splits give fake accuracy.** 94% (pilot) became 78% on later revisits and 18 to 24% on another day, for the same kind of features. Always report the honest split and label the leaky one as leaky.
@@ -1927,8 +1960,12 @@ Contents:
 - **Check how the phone was held before blaming the model.** Two of the four trial plays had the phone lying on a surface, one beside something magnetic (vertical field -80 uT); where it was held like in training, the places matched (entry 99). **Withdrawn, see entry 102: how the phone was held was a guess, and the match was circular.**
 - **Do not check a model with stands picked by that model.** The trial stands said to match were chosen from the model's own answers (entry 102). Write down the true place and time of every stand first.
 
+- **Test the whole chain, not only the model.** Gemini's answer was right and a later rule replaced it (entry 103): score what the app finally shows.
+- **Keep the scorer fixed when a gate fails.** 93 -> 88 floors was a phantom stop in the new code, not a scoring problem (entry 103).
+
 ## Open questions / next steps
 
+- **v3 rides and search (entry 103):** ride the escalator and the lift once with the real iPhone 18 Pro; run `eval_gemini_v3.py` with a key; decide if the 8 s lock at escalators and the lift is too long in use.
 - **After the corrections (entry 102):** score the 28-Nov night recordings (entry 100) if their true places are known; measure the guard's cost on correct answers (`replay_1s.py`); compare the floor code with `fix/live-ip18`; correct the v2 `odd_dist.py` docstring on `main`.
 - **iPhone 18 Pro live walk (entry 99):** redo it with the phone in hand, flat, facing the door, away from the laptop, VPN quit, and write down each stand's place and time; then score it. Run `replay_1s.py` for the guard's cost when memory allows.
 - **iPhone 18 Pro, 27 Nov (entries 95, 96):** the held-out 27-Nov stops score 5/11 (6 confident wrong answers); who recorded them and how the phone was held is not written down. The 1 s live rules and the walking floor switch need a real walk with the iPhone 18 Pro (`--device iPhone19,2`), scored from `recordings/`; the walking floor switch has no evidence for or against yet.

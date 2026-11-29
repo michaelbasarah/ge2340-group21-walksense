@@ -337,6 +337,11 @@ class TestServer(Base):
             r = self.get_json('/api/route?from=here&to=lt1a')
             self.assertEqual((r['from']['id'], r['from']['source'], r['route'][0]['id']), ('canteen', 'tracked', 'canteen'))
             self.assertEqual(self.get_json('/api/live')['fix']['id'], 'canteen')
+            T.state = {'mode': 'stop', 'lit': None, 'floor': 4, 'floor_seq': 1, 'point': {'floor': 4, 'place': 'esca_down', 'guess': True}}
+            self.assertEqual(self.get_json('/api/route?from=here&to=lt1a')['from']['id'], 'escalator_down_4F')   # entry 103: arrival
+            T.state = {'mode': 'walking', 'lit': None, 'floor': 4, 'floor_seq': 1, 'point': None}
+            self.assertTrue(self.get_json('/api/route?from=here&to=lt1a')['waiting'])       # never the old floor's place
+            server.LIVE['fix'] = (5, 'canteen')
             T.state = {'mode': 'walking', 'lit': None, 'floor': 5}                    # walking: keep the last fix
             self.assertEqual(self.get_json('/api/route?from=here&to=lt1a')['from']['id'], 'canteen')
             self.assertEqual(self.get_json('/api/route?from=y5302&to=lt1a')['from']['id'], 'y5302')   # a chosen From wins
@@ -428,7 +433,7 @@ class TestFromTo(Base):
         self.assertEqual((r['method'], r['from_query']['id'], r['matched_place'], r['place_id']), ('gemini', 'y5202', 'exit_5', 'exit_10'))
         r = search.search('IM IN Y5202,  find me the nearest exit', from_id='here')         # cached (v2 key): no new call
         self.assertEqual(self.fake.calls, 1)
-        self.assertIn(('v2', 'im in y5202, find me the nearest exit'), search._cache)
+        self.assertIn((search.ASK_VERSION, 'im in y5202, find me the nearest exit'), search._cache)
         self.answers('{"from_id": "NONE", "place_id": "lt1a"}')                              # to-only: From stays
         r = search.search('where is lecture theatre 1a', from_id='canteen')
         self.assertEqual((r['from_query'], r['from']['id'], r['place_id']), (None, 'canteen', 'lt1a'))
@@ -443,6 +448,92 @@ class TestFromTo(Base):
         search._state.update(disabled='offline test')
         r = search.search('from the canteen to lt1a', from_id='y5302', use_query_from=False)
         self.assertEqual((r['from']['id'], r['place_id']), ('y5302', 'lt1a'))
+
+
+class TestNear(Base):
+    """Entry 103: "a <kind> near <landmark>" is measured from the landmark, whatever the user's own place is."""
+    CASES = [('a classroom near the male toilet', 'classroom', 'male_toilet'), ('a classroom near LT1', 'classroom', 'lt1a'),
+             ('an exit near LT1A', 'exit', 'lt1a'), ('an exit near the canteen', 'exit', 'canteen'),
+             ('toilet near the gate', 'toilet', 'entrance_exit'), ('escalator next to y4502', 'escalator', 'y4502'),
+             ('kelas deket toilet cowo', 'classroom', 'male_toilet')]
+
+    def check(self, r, kind, mark):
+        pid = r['place_id']
+        self.assertEqual((r['near']['kind'], r['near']['landmark']['id']), (kind, mark), r['query'])
+        self.assertNotIn(pid, {mark} | ({'lt1a', 'lt1b'} if mark == 'lt1a' else set()), r['query'])
+        self.assertTrue(search.NEAR_KINDS[kind] & set(search.BY_ID[pid]['tag_set']), (r['query'], pid))
+        self.assertEqual(r['route'][-1]['id'], pid)
+        return pid
+
+    def test_gemini_and_offline_agree(self):
+        for start in ('canteen', 'lt2b'):
+            for q, kind, mark in self.CASES:
+                search._cache.clear()
+                search._state.update(disabled='', paused_until=0.0)
+                self.answers(json.dumps({'from_id': 'NONE', 'place_id': mark, 'near_id': mark, 'kind': kind}))
+                a = self.check(search.search(q, from_id=start), kind, mark)
+                search._state.update(disabled='offline test')
+                b = search.search(q, from_id=start)
+                self.assertEqual((self.check(b, kind, mark), b['method'] != 'gemini'), (a, True), (q, start))
+
+    def test_known_answers(self):
+        search._state.update(disabled='offline test')
+        for start in ('canteen', 'lt2b'):                      # the same answer wherever the user is
+            self.assertEqual(search.search('a classroom near the male toilet', from_id=start)['place_id'], 'y5302')
+            self.assertEqual(search.search('an exit near LT1A', from_id=start)['place_id'], 'exit_10_4F')
+            self.assertEqual(search.search('an exit near the canteen', from_id=start)['place_id'], 'exit_5')
+
+    def test_nearest_is_checked_against_every_candidate(self):
+        for mark in search.GRAPH_TO_MAP:
+            for mode in search.MODES:
+                pid, _ = search.nearest_near('exit', mark, mode)
+                best = min((e for e in search.astar.EXITS if e != mark),
+                           key=lambda e: (search.astar.plan(mark, e, mode).seconds, search.astar.plan(mark, e, mode).metres, e))
+                self.assertEqual(pid, best, (mark, mode))
+
+    def test_toilet_policy_kept(self):
+        search._state.update(disabled='offline test')
+        self.assertNotIn('disabled', search.search('toilet near the gate', from_id='canteen')['place_id'])      # entry 90
+        self.assertEqual(search.search('disabled toilet near the gate', from_id='canteen')['place_id'], 'disabled_toilet_4F')
+        self.assertEqual(search.search('toilet near the gate', from_id='canteen', mode='accessible')['place_id'], 'disabled_toilet_4F')
+
+    def test_bad_fields_fall_back(self):
+        for extra in ({'near_id': 'library', 'kind': 'exit'}, {'near_id': 'canteen', 'kind': 'shop'}, {'near_id': None, 'kind': 7},
+                      {'near_id': 'NONE', 'kind': 'NONE'}, {'near_id': ['canteen'], 'kind': {}}):
+            search._cache.clear()
+            self.answers(json.dumps({'from_id': 'NONE', 'place_id': 'sr9', **extra}))
+            r = search.search('where can I study', from_id='canteen')
+            self.assertEqual((r['method'], r['place_id'], 'near' in r), ('gemini', 'sr9', False), extra)
+
+    def test_not_near_questions(self):
+        search._state.update(disabled='offline test')
+        for q in ('nearest toilet', 'nearest exit', "I'm near the canteen, where is the toilet", 'aku di dekat kantin, toilet dimana',
+                  'is there a 7-eleven nearby', 'somewhere near the library'):
+            self.assertNotIn('near', search.search(q, from_id='canteen'), q)
+
+    def test_waiting_without_a_fix(self):
+        search._state.update(disabled='offline test')
+        r = search.search('a classroom near the male toilet', from_id='here')
+        self.assertEqual((r['place_id'], r['waiting'], r['route']), ('y5302', True, []))
+
+
+class TestArrival(unittest.TestCase):
+    """Entry 103: where you come out after a floor change."""
+    def test_own_connector_and_one_way(self):
+        a = search.arrival
+        self.assertEqual((a((5, 'esca_down'), 4), a((4, 'esca_up'), 5)), ('esca_down', 'esca_up'))
+        self.assertEqual((a((5, 'lift_stairs5'), 4), a((4, 'lift_stairs5'), 5)), ('lift_stairs5', 'lift_stairs5'))
+        for mark in search.MAP_TO_GRAPH:                        # always a real connector end on the other floor, never against one-way
+            for mode in search.MODES:
+                other = 9 - mark[0]
+                got = a(mark, other, mode)
+                ok = {'lift_stairs5'} | ({'esca_down'} if other == 4 else {'esca_up'})
+                self.assertIn(got, ok if mode == 'standard' else {'lift_stairs5'}, (mark, mode))
+
+    def test_unknown(self):
+        self.assertIsNone(search.arrival(None, 4))
+        self.assertIsNone(search.arrival((5, 'nowhere'), 4))
+        self.assertIsNone(search.arrival((4, 'gate'), 4))
 
 
 if __name__ == '__main__':

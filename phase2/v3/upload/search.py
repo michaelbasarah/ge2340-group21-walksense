@@ -63,45 +63,33 @@ _state = {'paused_until': 0.0, 'disabled': '', 'last_error': ''}
 _cache = {}                          # query -> (place_id, answer) from Gemini, for this server run
 _lock = threading.Lock()
 
-# --- map context for Gemini: proximity queries like "a classroom near the male toilet" --------------------------
-# Each place is given its neighbours on the map ('near: ...') from the routing graph, so Gemini can answer "a <kind>
-# near <landmark>" by returning the place of that kind closest to the landmark. The graph still does the real route.
-_NEAR = {}
-ASK_VERSION_MAP = 'v2-map'           # bumped from match.ASK_PROMPT_VERSION 'v2' because the prompt now carries the map
-ASK_SYSTEM_MAP = M.ASK_SYSTEM + (
-    ' This is a map: each place lists the places right next to it under "near". Some requests ask for a place of a KIND '
-    'that is NEAR a named landmark, e.g. "a classroom near the male toilet", "a toilet near LT1", "an exit near the '
-    'canteen". For these: find the landmark in the list, then return the place_id of a DIFFERENT place that (a) is the '
-    'requested kind (match the tags: a classroom/room is a room, a toilet is a toilet, an exit is an exit) and (b) has '
-    'the landmark in its "near" list (or is in the landmark\'s "near" list). NEVER return the landmark itself. '
-    'Worked example: request "a classroom near the male toilet"; male_toilet\'s near list contains y5302 (a room); so '
-    'place_id = y5302, NOT male_toilet.')
+# --- "a <kind> near <landmark>" (entry 103): Gemini (or the offline words) only names the kind and the landmark; the app
+# picks the place, by route from the landmark. The tags are those of request-matching/destinations.csv.
+NEAR_KINDS = {'toilet': {'toilet'}, 'exit': {'exit'}, 'classroom': {'classroom', 'lecture'}, 'study': {'study'}, 'food': {'food'},
+              'lift': {'lift'}, 'escalator': {'escalator'}}
+ASK_VERSION = 'v3-near'              # the app's own prompt: match.ASK_SYSTEM (v2) + the near keys and the vague requests
+ASK_SYSTEM_NEAR = M.ASK_SYSTEM + (
+    ' Vague requests for a kind of place count as that kind, so pick any one of that kind instead of NONE: "my class" or '
+    '"the lecture" = a lecture theatre, a way out or a way to somewhere outside = an exit, a group of rooms = a room of that '
+    'group. Places that are not in the list (library, shop, clinic, bus stop itself) stay NONE. '
+    'The JSON object has two more keys, "near_id" and "kind". Use them only when the request asks for a KIND of place NEAR '
+    'a named landmark, for example "a classroom near the male toilet", "toilet next to LT1", "exit deket kantin": near_id = '
+    'the place ID of the landmark, kind = one of ' + ', '.join(NEAR_KINDS) + ', and place_id = the same as near_id (the app '
+    'picks the place itself). A landmark the student is standing at is from_id, not near_id. Otherwise both are "NONE".')
 
 
-def _near_map():
-    """{place_id: [neighbour place names]} from the routing graph's direct corridor / connector links."""
-    if not _NEAR:
-        g = astar.graph()
-        for pid in BY_ID:
-            if pid in g.nodes:
-                seen = []
-                for nb, *_ in g.adj.get(pid, []):
-                    nm = g.nodes[nb]['name']
-                    if nm not in seen:
-                        seen.append(nm)
-                _NEAR[pid] = seen
-    return _NEAR
+def _ask_prompt(query):
+    return ('Place list (ID | name | floor | tags | also called):\n' + M.llm_places_block(PLACES) + '\n\nRequest: '
+            + json.dumps(query, ensure_ascii=False)
+            + '\nJSON answer {"from_id": ..., "place_id": ..., "near_id": ..., "kind": ...}:')
 
 
-def _ask_prompt_map(query):
-    near = _near_map()
-    block = '\n'.join(
-        f"{d['place_id']} | {d['name']} | floor {d['floor']} | tags: {', '.join(sorted(d['tag_set']))} | "
-        f"also called: {', '.join(d['alias_list'])} | near: {', '.join(near.get(d['place_id'], [])) or '-'}"
-        for d in PLACES)
-    return ('Place list (ID | name | floor | tags | also called | near = the places right next to it on the map):\n'
-            + block + '\n\nRequest: ' + json.dumps(query, ensure_ascii=False)
-            + '\nJSON answer {"from_id": ..., "place_id": ...}:')
+def _parse_near(raw):
+    """(kind, landmark id) of a Gemini reply that match.parse_ask_route accepted, or None if it names no usable pair."""
+    t = raw.strip().strip('`').strip()
+    j = json.loads(t[4:] if t[:4].lower() == 'json' else t)
+    kind, near = (str(j.get(k) or '').strip() for k in ('kind', 'near_id'))
+    return (kind.lower(), near) if kind.lower() in NEAR_KINDS and near in GRAPH_TO_MAP else None
 
 
 def gemini_status():
@@ -111,38 +99,40 @@ def gemini_status():
 
 
 def ask_gemini(query):
-    """(from_id | None, place_id | None, answer, error | None). error set = Gemini not usable now (fall back).
+    """(from_id | None, place_id | None, answer, near, error | None). error set = Gemini not usable now (fall back).
+    near = (kind, landmark id) when the query asks for a kind of place near a landmark, else None (entry 103).
     Prompt v2 (match.ASK_SYSTEM, entry 93): one call returns the start the query names (or NONE) and the destination.
     Only real, usable replies are cached (in memory, keyed by prompt version + query); errors are never cached."""
     key, _ = gemini.settings()
     if not key:
-        return None, None, '', 'no Gemini key in .env'
+        return None, None, '', None, 'no Gemini key in .env'
     if _state['disabled']:
-        return None, None, '', _state['disabled']
+        return None, None, '', None, _state['disabled']
     if time.time() < _state['paused_until']:
-        return None, None, '', _state['last_error'] or 'Gemini paused'
-    q = (ASK_VERSION_MAP, ' '.join(query.lower().split()))
+        return None, None, '', None, _state['last_error'] or 'Gemini paused'
+    q = (ASK_VERSION, ' '.join(query.lower().split()))
     with _lock:
         if q in _cache:
             return (*_cache[q], None)
     try:
-        raw, _ = gemini.generate(ASK_SYSTEM_MAP, _ask_prompt_map(query), json_mode=True)
+        raw, _ = gemini.generate(ASK_SYSTEM_NEAR, _ask_prompt(query), json_mode=True)
         fid, pid, ans = M.parse_ask_route(raw, set(BY_ID))
+        near = _parse_near(raw)
     except gemini.GeminiError as e:
         _state['last_error'] = str(e)
         if e.kind in ('bad_key', 'bad_model'):
             _state['disabled'] = str(e)              # will not fix itself: needs a new .env and a restart
         elif e.kind in ('network', 'timeout', 'quota', 'server'):
             _state['paused_until'] = time.time() + PAUSE_S
-        return None, None, '', str(e)
+        return None, None, '', None, str(e)
     except (ValueError, TypeError) as e:
         _state['last_error'] = f'Gemini reply not usable ({e})'
-        return None, None, '', _state['last_error']
+        return None, None, '', None, _state['last_error']
     _state['last_error'] = ''
     with _lock:
         if len(_cache) < 2000:
-            _cache[q] = (fid, pid, ans)
-    return fid, pid, ans, None
+            _cache[q] = (fid, pid, ans, near)
+    return fid, pid, ans, near, None
 
 
 # ---------------------------------------------------------------- the start a query names (entry 93), offline
@@ -204,6 +194,12 @@ NAMED_EXIT = re.compile(r'\b(exit ?(5|10)|gate|entrance|main|turnstile|masuk)\b'
 LECTURE_RE = re.compile(r'\b(?:lt|lecture theatres?|lecture theaters?|lecture halls?|lecture rooms?|lectures?|theatres?|'
                         r'theaters?|classrooms?|class|kelas|kuliah)\s*(1|2|one|two)\b(?!\s*[ab]\b)')
 LECTURE_NUM = {'1': 'lt1', 'one': 'lt1', '2': 'lt2', 'two': 'lt2'}
+# "near" words and kinds for the offline path (entry 103); "nearest" is not one of them.
+NEAR_RE = re.compile(r"^(?P<k>.+?)\b(?:near to|near|next to|beside|close to|dekat|deket|sebelah|samping)\s+(?:the\s+|sama\s+)?(?P<l>.+)$")
+NEAR_WORDS = (('toilet', TOILET_WORDS), ('exit', EXIT_WORDS),
+              ('classroom', re.compile(r'\b(classrooms?|class|lectures?|lecture theatres?|rooms?|kelas|ruang)\b')),
+              ('study', re.compile(r'\b(study|quiet|belajar)\b')), ('food', re.compile(r'\b(food|canteen|eat|lunch|makan|kantin)\b')),
+              ('lift', re.compile(r'\b(lift|elevator|stairs|tangga)\b')), ('escalator', re.compile(r'\b(escalators?|eskalator)\b')))
 HERE_FROM = 'here'                   # From = "Current location" (the page default): the tracked place, never a default
 WAITING = ('Waiting for location: start live tracking (phyphox) or send a stop, or pick a From place.')
 
@@ -255,6 +251,27 @@ def resolve_start(from_id=None, tracked=None):
     else:
         start, how = DEFAULT_FROM, 'default'
     return {'id': start, 'name': astar.graph().nodes[start]['name'], 'floor': GRAPH_TO_MAP[start][0], 'source': how}
+
+
+def arrival(tracked, floor, mode='standard'):
+    """Where you come out after a floor change (entry 103): map key on `floor` of the connector end. tracked = (floor, map
+    key) of the last confident place: its own connector if it is one, else the connector with the cheapest way there (a
+    guess). Escalators are one-way in the graph, so only those that go this way count. None if unknown."""
+    start = MAP_TO_GRAPH.get(tuple(tracked)) if tracked else None
+    g = astar.graph(mode)
+    if start is None or GRAPH_TO_MAP[start][0] == floor:
+        return None
+    best = None
+    for a in GRAPH_TO_MAP:
+        for b, *_ in g.adj.get(a, []):
+            if GRAPH_TO_MAP[a][0] == GRAPH_TO_MAP[start][0] and GRAPH_TO_MAP[b][0] == floor:
+                try:
+                    s = 0.0 if a == start else astar.plan(start, a, mode).seconds
+                except ValueError:
+                    continue
+                if best is None or s < best[0]:
+                    best = (s, GRAPH_TO_MAP[b][1])
+    return best and best[1]
 
 
 def check_from(from_id):
@@ -339,6 +356,36 @@ def exit_query(text, pid=None):
     return {'emergency': bool(EMERGENCY_WORDS.search(q)), 'floor': M.floor_hint(q)}
 
 
+def near_query(text):
+    """Offline: (kind, landmark id) if the text asks for a kind of place near a landmark we know, else None."""
+    m = NEAR_RE.search(' '.join(text.lower().replace('’', "'").split()).strip(' .?!'))
+    if not m:
+        return None
+    kind = next((k for k, rx in NEAR_WORDS if rx.search(' '.join(M.norm(m.group('k'))))), None)
+    group = lecture_query(m.group('l'))
+    mark = astar.LECTURES[group]['doors'][0] if group else start_from_text(m.group('l'))
+    return (kind, mark) if kind and mark else None
+
+
+def nearest_near(kind, mark, mode='standard', tq=None, gender='any'):
+    """The place of this kind that is nearest to the landmark by route, never the landmark itself (both doors of a lecture
+    theatre are one landmark). Toilets keep the policy of entries 78 / 90. -> (place id or None, toilet reply or None)"""
+    same = next((set(v['doors']) for v in astar.LECTURES.values() if mark in v['doors']), {mark})
+    if kind == 'toilet':
+        tq = tq or {}
+        t = nearest('toilet', mark, mode, tq.get('gender') or gender, floor=tq.get('floor'), accessible_only=bool(tq.get('accessible')))
+        return next((o['id'] for o in t['options'] if o['id'] not in same), None), t
+    best = None
+    for d in PLACES:
+        if d['place_id'] not in same and NEAR_KINDS[kind] & set(d['tag_set']):
+            try:
+                plan = astar.plan(mark, d['place_id'], mode)
+            except ValueError:
+                continue
+            best = min(best or (plan.seconds, plan.metres, d['place_id']), (plan.seconds, plan.metres, d['place_id']))
+    return (best[2] if best else None), None
+
+
 def lecture_query(text):
     """-> 'lt1' / 'lt2' if the text names a lecture theatre by number without a specific door (A/B), else None."""
     m = LECTURE_RE.search(' '.join(M.norm(text)))
@@ -364,7 +411,7 @@ def search(query, from_id=None, tracked=None, mode='standard', gender='any', use
         return out
     split = split_query(query)
     q_from, to_text = None, query
-    g_from, pid, ans, err = ask_gemini(query)
+    g_from, pid, ans, near, err = ask_gemini(query)
     if err is None:
         out['method'] = 'gemini'
         q_from = g_from
@@ -376,6 +423,7 @@ def search(query, from_id=None, tracked=None, mode='standard', gender='any', use
             q_from = start_from_text(split[0])
             if q_from:
                 to_text = split[1]
+        near = near_query(to_text) if to_text else None
         pid, _, stage = M.fuzzy_keyword_match(to_text, PLACES) if to_text else (None, 0.0, 'none')
         out['method'] = stage if pid is not None or not q_from else 'keyword'     # keyword / fuzzy / none
         ans = ''
@@ -392,6 +440,16 @@ def search(query, from_id=None, tracked=None, mode='standard', gender='any', use
     xq = exit_query(to_text, pid) if tq is None and to_text else None
     lq = lecture_query(to_text) if tq is None and xq is None and to_text else None
     lecture_group = None
+    if near:                                          # a kind of place near a landmark: measured from the landmark, not from you
+        n_pid, t = nearest_near(*near, mode, tq, gender)
+        if n_pid:
+            if pid is not None and pid != n_pid:
+                out['matched_place'] = pid
+            pid, ans = n_pid, f'{place_line(n_pid)} is the nearest {near[0]} to {place_line(near[1])}.'
+            out['near'] = {'kind': near[0], 'landmark': place_ref(near[1])}
+            if t:
+                out['toilet'] = {k: t[k] for k in ('gender', 'floor_filter', 'accessible_only', 'options', 'excluded', 'policy', 'policy_note')}
+            tq = xq = lq = None                       # these rules measure from the user
     out['from'] = resolve_start(from_id, tracked)
     if pid is None and tq is None and xq is None and lq is None:
         if q_from:

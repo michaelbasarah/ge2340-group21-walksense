@@ -114,7 +114,9 @@ class LiveTest(unittest.TestCase):
                 self.assertEqual(got['top3'][0][0], node)                           # trained on this data, so must be right
             self.assertTrue({'walking', 'stop'} <= modes, modes)
             first_s = [s['first_s'] for s in stops]
-            self.assertTrue(max(first_s) <= 2.0, first_s)                        # a guess within 2 s of standing (entries 96, 97)
+            self.assertTrue(max(first_s[:2] + first_s[3:]) <= 2.0, first_s)      # a guess within 2 s of standing (entries 96, 97)
+            # stop 3 is the floor change: its stand starts fresh there, so 1 s + one poll, and a poll is 2 to 3 phone s here (entry 103)
+            self.assertTrue(first_s[2] <= live.NAME_AFTER_S + 1.5 * live.POLL_S * SPEED, first_s)
             self.assertGreater(steps, 5)
             self.assertTrue(dots and dots[0]['from'] == 'canteen', dots[:1])        # walking dot starts at the named stop
             self.assertEqual(status['last_recording']['file'].split('/')[0], 'recordings')

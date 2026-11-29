@@ -344,6 +344,15 @@ function drawMap() {
   } else if (dotAt) {
     svg.append(sv('circle', { cx: dotAt.x, cy: dotAt.y, r: 13 * k, class: 'dot' }));
     note = `Walking toward ${nice(last.dot.to, shown)}`;
+  } else if (last && last.kind === 'hold' && last.floor === shown) {      // entry 103: the locked point, or where you just came out
+    const p = pos(last.place);
+    if (p) {
+      if (last.guess) svg.append(sv('circle', { cx: p.x, cy: p.y, r: 22 * k, class: 'maybe' }));
+      else svg.append(sv('circle', { cx: p.x, cy: p.y, r: 15 * k, class: 'halo' }), sv('circle', { cx: p.x, cy: p.y, r: 15 * k, class: 'lit' }));
+      if (plan) svg.querySelectorAll('text.fp-label').forEach(t => { if (t.dataset.place === last.place) t.remove(); });
+      label(p, nice(last.place, shown));
+    }
+    note = last.riding ? `${WAY[last.riding]} (position locked)` : last.guess ? `Just arrived on ${last.floor}F` : last.locked ? `${nice(last.place, shown)} (locked)` : nice(last.place, shown);
   } else if (last && last.kind === 'walk') note = 'Walking';
   else if (last && last.floor !== shown) note = `last seen on ${last.floor}F`;
   $('floor').textContent = shown + 'F';          // the "you are here" chip follows the floor you are viewing
@@ -459,7 +468,20 @@ document.querySelectorAll('[data-floor]').forEach(b => b.onclick = async () => r
 $('reset').onclick = async () => { render(await call('/api/reset?floor=' + state.floor, { method: 'POST' })); $('result').hidden = true; last = null; drawMap(); };
 // Live mode (server started with --live): poll once a second and drive the same map. The raw sensor status sits in
 // the collapsed "Live sensor data" section (closed by default).
-let liveKey = '';
+let liveKey = '', floorSeq = null, arrivedAt = null;   // arrivedAt = the route's own arrival place, drawn until a place lights (entry 103)
+const WAY = { up: 'Going up…', down: 'Going down…' };
+// What the map draws for a live state: the tracker's point while locked / riding / just arrived (never nothing), else the stop or the dot.
+function liveResult(st) {
+  const p = st.point, at = p && p.guess && arrivedAt && arrivedAt.floor === p.floor ? arrivedAt.map_key : p && p.place;
+  const hold = p && { kind: 'hold', floor: p.floor, place: at, guess: p.guess, riding: st.riding, locked: st.locked, live: true };
+  // the route changes floor at this very place: the point stays until another place is confident (then st.point moves)
+  const R = found ? found.route : [], leaves = p && !p.guess && R.some((s, i) => i + 1 < R.length && s.floor === p.floor && s.map_key === p.place && R[i + 1].floor !== p.floor);
+  if (hold && leaves) hold.locked = true;
+  if (hold && (hold.locked || (p.guess && !st.lit))) return hold;
+  if (st.mode === 'stop') return { kind: 'stop', floor: st.floor, top3: st.top3, lit: st.lit, live: true };
+  if (st.mode === 'walking') return hold && !st.dot ? hold : { kind: 'walk', floor: st.floor, dot: st.dot, live: true };
+  return null;
+}
 async function pollLive() {
   let L;
   try { L = await call('/api/live'); } catch (e) { $('livestatus').textContent = 'Server not reachable'; return setTimeout(pollLive, 2000); }
@@ -477,21 +499,44 @@ async function pollLive() {
   if (st.floor) $('floor').textContent = st.floor + 'F';
   const hadFix = fix && fix.id;
   setFix(L.fix);
-  const r = mode === 'stop' ? { kind: 'stop', floor: st.floor, top3: st.top3, lit: st.lit, live: true }
-          : mode === 'walking' ? { kind: 'walk', floor: st.floor, dot: st.dot, live: true } : null;
-  const key = JSON.stringify(r);
+  if (st.riding) $('livemode').textContent = `${WAY[st.riding]} · position locked`;
+  const seq = st.floor_seq || 0, changed = floorSeq !== null && seq > floorSeq;
+  floorSeq = seq;
+  if (!st.point || !st.point.guess) arrivedAt = null;
+  if (changed) { last = null; liveKey = ''; floorChanged(st.floor); }
+  const r = liveResult(st), key = JSON.stringify(r);
   if (r && key !== liveKey) {
-    const relit = r.kind === 'stop' && r.lit && !(last && last.kind === 'stop' && last.lit === r.lit);
     liveKey = key; last = r; if (shown !== r.floor && !(found && found.route.length)) shown = r.floor; drawMap();
-    if (relit && lastReq && $('from').value === 'here') rerun();   // From = Current location: follow the newly lit place
-  } else if (!hadFix && fix && fix.id && lastReq && $('from').value === 'here') rerun();
-  setTimeout(pollLive, 1000);
+  }
+  if (!changed && fix && fix.id && fix.id !== hadFix && fix.floor === st.floor && lastReq && $('from').value === 'here' && !(st.point && st.point.guess)) rerun();   // From = Current location: follow the newly lit place
+  setTimeout(pollLive, 500);
+}
+// Entry 103: the floor just changed. The map goes there at once, and the route to the SAME place starts again where you
+// come out (the route's own connector, else the tracker's arrival place), so distance and next step switch too.
+async function floorChanged(floor) {
+  shown = floor;
+  if (!found || !found.route.length) return drawMap();
+  const was = found, R = was.route, end = R[R.length - 1];
+  const out = R.find((s, i) => i && s.floor === floor && R[i - 1].floor !== floor);
+  arrivedAt = out || null;
+  const from = out ? out.id : fix && fix.floor === floor ? fix.id : null;
+  if (!from) return drawMap();
+  was.stale = true;                                                // until the new route is here, the guide does not show the old floor's step
+  drawMap();
+  const no = ++reqNo;
+  try {
+    const r = await call('/api/route?' + new URLSearchParams({ to: end.id, from, mode }));
+    if (no !== reqNo || found !== was) { was.stale = false; return; }   // cleared or replaced while the reply was on its way
+    if (was.to && r.to) r.to.name = was.to.name;                   // keep "Lecture Theatre 1", not the door
+    r.toilet = was.toilet;
+    showCard(r, 'route');
+  } catch (e) { was.stale = false; $('err').textContent = e.message; drawMap(); }
 }
 // ---------------------------------------------------------------- search + route planner (GET /api/search, /api/route, /api/nearest; Gemini key stays on the server)
 // From: "Current location" (value 'here', the default) = the place the live model lights (or the last uploaded stop);
 // without a fix the card says "Waiting for location" and no route is drawn. A query that names a start
 // ("im in y5202, ...") sets From. Search never shows the LLM's text: it sets From / To and draws the route.
-let mode = 'standard', gender = 'any', lastReq = null, places = [], suppressTap = 0, fix = null;
+let mode = 'standard', gender = 'any', reqNo = 0, lastReq = null, places = [], suppressTap = 0, fix = null;
 try { const m = localStorage.getItem('walksense-route-mode'); if (m === 'standard' || m === 'accessible') mode = m; } catch (e) {}
 try { const g = localStorage.getItem('walksense-toilet-gender'); if (['any', 'male', 'female'].includes(g)) gender = g; } catch (e) {}
 const KIND = { lift: 'Lift', stairs: 'Stairs', escalator: 'Escalator' };
@@ -546,9 +591,12 @@ function drawRoute(svg, pos, k, plan) {
 // walking (live mode). Not walking -> nothing is added. With From = Current location the distance updates as you move.
 function updateWalkGuide() {
   const g = $('walkguide');
-  const walking = last && last.kind === 'walk';
+  const riding = last && last.kind === 'hold' && last.riding;
+  const walking = last && (last.kind === 'walk' || last.kind === 'hold');
   if (!walking || !found || !found.route || !found.route.length || found.distance_m == null) { g.hidden = true; return; }
   const dest = found.route[found.route.length - 1];
+  if (riding) { g.replaceChildren(el('b', WAY[riding]), el('div', 'Hold on, the next step comes on the new floor.', 'step')); g.hidden = false; return; }
+  if (found.stale) { g.replaceChildren(el('b', `${shown}F`), el('div', 'Updating the next step…', 'step')); g.hidden = false; return; }
   g.replaceChildren(el('b', `${Math.round(found.distance_m)} m to ${dest.name}`));
   const step = (found.instructions || []).find(s => !/^(Start|You have arrived|You are already)/i.test(s));
   if (step) g.append(el('div', step, 'step'));
@@ -605,6 +653,7 @@ function showCard(r, how) {
 function failed(err) { const box = $('card'); box.hidden = false; box.replaceChildren(el('div', 'Failed: ' + err.message, 'line bad')); }
 async function run(req) {
   lastReq = req;
+  const no = ++reqNo;                                              // a late reply of an older request is dropped
   const from = $('from').value || 'here';
   try {
     if (req.kind === 'search') {
@@ -613,13 +662,15 @@ async function run(req) {
       if (req.ran) p.qfrom = '0';                                  // rerun: From already holds the query's start
       const r = await call('/api/search?' + new URLSearchParams(p));
       req.ran = true;
-      showCard(r);
+      if (no === reqNo) showCard(r);
     } else if (req.kind === 'route') {
-      showCard(await call('/api/route?' + new URLSearchParams({ to: req.to, from, mode })), 'route');
+      const r = await call('/api/route?' + new URLSearchParams({ to: req.to, from, mode }));
+      if (no === reqNo) showCard(r, 'route');
     } else if (req.kind === 'nearest') {
-      showCard(await call('/api/nearest?' + new URLSearchParams({ type: 'toilet', from, mode, gender })), 'nearest');
+      const r = await call('/api/nearest?' + new URLSearchParams({ type: 'toilet', from, mode, gender }));
+      if (no === reqNo) showCard(r, 'nearest');
     }
-  } catch (err) { failed(err); }
+  } catch (err) { if (no === reqNo) failed(err); }
   $('go').disabled = false; $('go').textContent = 'Go';
 }
 const rerun = () => { if (lastReq) run(lastReq); };
@@ -655,7 +706,7 @@ function tapPlace(floor, key) {                                   // tapping a p
   $('to').value = p.id; run({ kind: 'route', to: p.id });
 }
 $('map').addEventListener('pointerup', () => { if (window.__dragMoved) suppressTap = Date.now() + 350; window.__dragMoved = false; });
-$('clearroute').onclick = () => { found = null; lastReq = null; $('to').value = ''; $('card').hidden = true; $('clearroute').hidden = true; drawMap(); };
+$('clearroute').onclick = () => { reqNo++; found = null; lastReq = null; $('to').value = ''; $('card').hidden = true; $('clearroute').hidden = true; drawMap(); };
 setChips();
 call('/api/search/places').then(list => {
   places = list;

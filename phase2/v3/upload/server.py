@@ -101,6 +101,8 @@ class Handler(BaseHTTPRequestHandler):
             with LOCK:
                 STATE['session'] = ws.Session(int(floor))
                 LIVE['fix'] = None
+                if LIVE['tracker'] is not None:
+                    LIVE['tracker'].forget_point()
                 return self._send(200, self._state())
         if u.path == '/api/floor':
             if q.get('floor') not in ('4', '5'):
@@ -151,6 +153,10 @@ def tracked_place():
     if t is not None:
         with t.lock:
             st = dict(t.state)
+        p = st.get('point')                          # entry 103: the last confident place (locked while riding) or the arrival guess
+        if p or st.get('floor_seq'):                 # after a floor change only the point counts: never a place on the old floor
+            LIVE['fix'] = (p['floor'], p['place']) if p else None
+            return LIVE['fix']
         if st.get('mode') == 'stop' and st.get('lit'):
             LIVE['fix'] = (st['floor'], st['lit'])
             return LIVE['fix']
@@ -202,6 +208,7 @@ def main(argv):
     if a.live:
         phone = live.Phyphox(a.live)
         LIVE['tracker'] = live.LiveTracker(STATE['models'], a.device, a.floor)
+        LIVE['tracker'].arrival = search.arrival
         threading.Thread(target=live.run, args=(phone, LIVE['tracker'], LIVE['status'], threading.Event()), daemon=True).start()
         print(f'Live: reading {phone.base} as {a.device}; {LIVE["tracker"].model_note}. Each phyphox play..pause is saved to {live.RECORDINGS}')
     g = search.gemini_status()
