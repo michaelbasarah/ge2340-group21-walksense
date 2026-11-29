@@ -110,6 +110,7 @@ Contents:
 99. 28 Nov: iPhone 18 Pro live trial: phyphox-restart bug froze every play after the first (fixed), phone held unlike training, not-sure guard, uploads list stands
 100. 29 Nov: the 28-Nov late-night iPhone 18 Pro re-run replays clean through the live code: floor 5<->4 tracked, 0 "not sure"; 7 recordings committed
 101. 29 Nov: Phase 2 presentation deck (`phase2/presentation/`) — HTML slides, visualization-led, 3 interactive viz + our analysis figures; handoff notes for the team
+102. 30 Nov: corrections to entries 95, 96 and 99 (cause not proven, circular place match, guard changed after seeing the trial)
 - Lessons learned
 - Open questions / next steps
 - See also `PROJECT-STORY.md` (repo root): the whole project as a readable narrative, with links to these entries
@@ -1825,6 +1826,23 @@ Contents:
 - **What changed because of it:** the repo now carries an editable Phase 2 slide deck with our real figures + interactive viz, plus a handoff note.
 - **Links:** `phase2/presentation/index.html`, `phase2/presentation/README.md`, `phase2/presentation/SESSION-NOTES.md`, `phase2/presentation/geo.json`, `phase2/presentation/fig/`; sources `phase2/new/results-pack/out/`, `phase2/new/day3/out/`, `phase2/v3/upload/map/floorplan.json`; entries 91, 100.
 
+## 102. 30 Nov: corrections to entries 95, 96 and 99
+
+- **What we tried:** rechecked the claims in entries 95, 96 and 99 after pulling entries 100 and 101.
+- **Why:** some claims were stronger than the evidence, and two were false.
+- **How:** reread the outputs and scripts. A rerun was not possible: Windows Smart App Control blocked the venv's Python (30 Nov). The old entries are left as written.
+- **Result (corrections):**
+  1. **Entry 99, cause.** The freeze is shown only in a replay (`replay_trial.py`) that calls `LiveTracker` directly and skips `run()` and the phone connection. It is not shown to have caused the live failures, and it cannot explain the wrong uploads.
+  2. **Entry 99, "where the phone faced the trained way, the place matched".** Withdrawn as circular: the stands were chosen using the model's answers and the same magnetic field. By the user's account 17:46 was canteen -> Exit 10, but the model lit sr9, esca_down, y5302 (3 times) and sr9 there (`out/trial_2026-11-28.json`). The model may be wrong there. The statement that 17:55 and 18:02 are swapped rests partly on the same model.
+  3. **Entry 99, phone lying on a surface or next to a magnet.** A guess, not confirmed by the user. The stillness comparison used windows of different lengths, and the vertical-field range is of whole-stop medians, so it is not the limit of the 2 s training windows.
+  4. **Entry 99, guard.** Not fixed before the trial was seen: the distance measure was changed (scaled units to uT) because 18:02 was not flagged. The trial flags, 18:02 included, are not evidence for the guard, and its cost on correct answers is unmeasured. The same false sentence in the `odd_dist.py` docstring is corrected here in v3 (text only); the v2 copy is on `main` and is not changed by this commit.
+  5. **Entry 99, sources.** The heading, stillness and field figures came from one-off checks with no output file, against the rule in `CLAUDE.md`. Do not quote them.
+  6. **Entry 95.** The backup it lists, `out/live_checks_2026-11-27_before-entry95.json`, was deleted before the commit and is not in the repo. It was a copy of `live_checks.json`, which was not rerun.
+  7. **Entry 96.** Branch `fix/live-ip18` (`81a4985`, 27 Nov, unmerged) already worked on the late pressure; its commit message reports 4 real rides. It was not checked first, and the walking floor switch was not tested on those rides.
+- **Outcome:** failure of checking, corrected. The code stays as it is; the explanations above should not be quoted in the report or slides.
+- **What changed because of it:** this entry, the withdrawn mark in "Lessons learned", the open questions, and the v3 `odd_dist.py` docstring. No code behaviour and no output file changed; no test was run.
+- **Links:** `phase2/v3/upload/odd_dist.py`, `out/trial_2026-11-28.json`, `replay_trial.py`; branch `fix/live-ip18`; entries 95, 96, 99, 100.
+
 ## Lessons learned
 
 - **Same-recording splits give fake accuracy.** 94% (pilot) became 78% on later revisits and 18 to 24% on another day, for the same kind of features. Always report the honest split and label the leaky one as leaky.
@@ -1906,10 +1924,12 @@ Contents:
 - **A capped list can look like a missed detection.** The live replay first scored 156 of 170 stops found with the 1 s rules; the tracker keeps only its last 50 stops and the shorter rule produced more, so early stops were dropped before scoring (entry 96). Score from a full history, not from what the page keeps.
 
 - **A new run of the sensor app restarts its clock.** Code that only checked for forward gaps mixed two plays with overlapping timestamps and froze (entry 99). Test a live reader with a restart, not only one continuous stream.
-- **Check how the phone was held before blaming the model.** Two of the four trial plays had the phone lying on a surface, one beside something magnetic (vertical field -80 uT); where it was held like in training, the places matched (entry 99).
+- **Check how the phone was held before blaming the model.** Two of the four trial plays had the phone lying on a surface, one beside something magnetic (vertical field -80 uT); where it was held like in training, the places matched (entry 99). **Withdrawn, see entry 102: how the phone was held was a guess, and the match was circular.**
+- **Do not check a model with stands picked by that model.** The trial stands said to match were chosen from the model's own answers (entry 102). Write down the true place and time of every stand first.
 
 ## Open questions / next steps
 
+- **After the corrections (entry 102):** score the 28-Nov night recordings (entry 100) if their true places are known; measure the guard's cost on correct answers (`replay_1s.py`); compare the floor code with `fix/live-ip18`; correct the v2 `odd_dist.py` docstring on `main`.
 - **iPhone 18 Pro live walk (entry 99):** redo it with the phone in hand, flat, facing the door, away from the laptop, VPN quit, and write down each stand's place and time; then score it. Run `replay_1s.py` for the guard's cost when memory allows.
 - **iPhone 18 Pro, 27 Nov (entries 95, 96):** the held-out 27-Nov stops score 5/11 (6 confident wrong answers); who recorded them and how the phone was held is not written down. The 1 s live rules and the walking floor switch need a real walk with the iPhone 18 Pro (`--device iPhone19,2`), scored from `recordings/`; the walking floor switch has no evidence for or against yet.
 - **Floor rule (d) in the app (entry 90):** on for iPhones; for a55 / a56 / S24 it stays off (`WALKSENSE_FLOOR_VOTE_NO_BARO=1` turns it on) until a held-out session with a healthy Android magnetometer shows a gain over "start floor kept". The live version asks the vote after 10 s of a stop: scored only on a replay, not on a real walk. `floor/baseline.py` and `results-pack/build.py` read `eval.json` `floor_tracking` (now the (d) default; R0 is in `floor_tracking_by_rule`) and the renamed a56 keys: update them when the results pack is rebuilt.

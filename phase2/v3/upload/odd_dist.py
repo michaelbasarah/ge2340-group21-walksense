@@ -3,7 +3,8 @@
 
     python odd_dist.py      -> out/odd_dist.json   (about 1 min)
 
-Rule fixed before looking at the 28-Nov trial: for every iPhone19,2 session, the place model of the OTHER iPhone19,2
+The 28-Nov trial was seen before this was final: scaled units were changed to uT because 18:02 was not flagged, so the
+trial is no evidence for the guard (entry 102). Rule: for every iPhone19,2 session, the place model of the OTHER iPhone19,2
 sessions (TRAIN_EXCLUDE kept); for every 2 s xyz window of every held-out stop, the distance (uT, raw xyz) to the nearest
 training window on the stop's true floor. odd_dist = the 99th percentile of all these
 distances: a live reading further away than 99% of real held-out stop windows is called "not sure".
