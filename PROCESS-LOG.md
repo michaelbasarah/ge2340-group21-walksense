@@ -112,6 +112,7 @@ Contents:
 101. 29 Nov: Phase 2 presentation deck (`phase2/presentation/`) — HTML slides, visualization-led, 3 interactive viz + our analysis figures; handoff notes for the team
 102. 30 Nov: corrections to entries 95, 96 and 99 (cause not proven, circular place match, guard changed after seeing the trial)
 103. 30 Nov: v3: faster floor switch, point locked while riding, step and map switch with the floor, "near" search fixed (recordings only, Gemini not called)
+104. 30 Nov: slide deck polished (layout, figures, PDF, route map); wording unchanged, wrong claims listed for the team
 - Lessons learned
 - Open questions / next steps
 - See also `PROJECT-STORY.md` (repo root): the whole project as a readable narrative, with links to these entries
@@ -1876,6 +1877,28 @@ Contents:
 - **What changed because of it:** see How. `check_gemini_fromto.py` still writes the old `v2` cache key (stale since entry 98, not touched).
 - **Links:** `phase2/v3/upload/`: `live.py`, `walksense.py`, `server.py`, `search.py`, `index.html`, `replay_rides.py`, `replay_lock_cost.py`, `eval_gemini_v3.py`, `near_queries.csv`, `test_live_ride.py`, `test_live.py`, `test_search.py`, `out/`; branch `fix/live-ip18` (`81a4985`); entries 96, 98, 99, 100, 102.
 
+## 104. 30 Nov: slide deck polished (layout, figures, PDF, route map); wording not changed, wrong claims listed
+
+- **What we tried:** the user asked to polish the HTML slides of entry 101 for the presentation.
+- **Why:** nobody had looked at them rendered (entry 101). In a browser the footer dots covered the group name, the arrows covered the page number, figures used about half the slide, the kNN dots were stretched, and labels overlapped on the maps.
+- **How:** headless Chrome pictures of all 18 slides at 1600x900, overflow checks also at 1920x1080, 1440x900, 1280x720 and 1024x768, keyboard and mouse checks, PDF export looked at as pages. Only layout, code and pictures were edited (`phase2/presentation/index.html`). A word-by-word comparison shows the slide text unchanged except the removed slide numbers 01 to 17 (one off from the page number) and the small 5F / 4F badges.
+- **Result:**
+  - Larger figures and text, one footer (section and page), page numbers in the PDF, key help hidden until H, doctype and charset added (the file had neither). The title shows our two floors with the Canteen to LT1A route; slide 16 shows a real app screenshot (a replay, not a live walk) in place of a play button that did nothing.
+  - **Slide 15 route bug:** the map let people go down the up escalator and added 5 m or 8 m per floor change. Same path and length as the app: 303 of 650 pairs before, 649 after; the other one is a tie of equal length (`route_check_2026-11-30.txt`).
+  - **Slide 10:** all 26 percentages match `day3/out/fused_window_predictions.csv`. The code drew 40% for a place without a number (none was missing); it now draws nothing.
+  - PDF: 18 pages; the old print rules printed the text smaller than on screen (fixed). In the PDF the interactive slides are still pictures.
+- **Outcome:** done; the PDF is not in the repo because slide 1 still has `<full name>` placeholders. Fonts come from Google Fonts (other fonts offline). Not checked: Firefox, Safari, Zoom itself.
+- **What we found: claims that do not match our files (for the team to reword, course rule; not changed):**
+  - Slide 5 "Seven field days": 7 sessions on 6 dates (25 Nov twice); 27 Nov is not listed (entries 95 to 97).
+  - Slide 9 "honest ... by recording": the figure on slide 8 calls by-recording "partly leaky". "They agree around ~50%" leaves out the honest bars of 18% to 46% and 77%, 78% in the same figure.
+  - Slide 11 "a clean diagonal, most of the loss is phone-to-phone": the same-phone figure is 13/26 exact (50%), no better than 50.4% over all phones. "Floors don't get confused": 374 of 4550 windows (8.2%) go to the wrong floor, 15.8% of the mistakes (`fused_window_predictions.csv`, no barometer on every phone); in the right figure the barometer gives the floor.
+  - Slide 12 "iPhones lead": ip18 60/85, A56 30/53, ip16 63/122, A55 21/53, S24 17/66 (`fused_sample_predictions.csv`), so A56 is above ip16. "One Samsung's magnetometer dragged its column down": the bad A56 night is not in these 379 recordings. "Toilets blur": male toilet is 10/14, second best on 5F; "lecture-theatre doors score high": LT1A is 4/12.
+  - Slide 13 "a clean step marks every floor change, 26/26, 42/42": the same figure shows 23/27 and 29/32.
+  - Slide 16 "55 stops named": 55 stands found, 41 lit, no truth written down (entry 100). "A full walk ... live": 7 recordings replayed later, each started on 5F, which was probably wrong for two (entry 103).
+  - Slides 17 and 18 "language and routing are solved", "floor reliable": 124/128 is prompt v1; the app's prompt is not scored (entry 103). Slide 10 "the ~50% ceiling": it is a result, not a limit.
+- **What changed because of it:** the deck, its README, two new pictures.
+- **Links:** `phase2/presentation/` (`index.html`, `README.md`, `fig/tsne-crop.png`, `fig/app-live.jpg`, `route_check_2026-11-30.txt`); entries 91, 100, 101, 103.
+
 ## Lessons learned
 
 - **Same-recording splits give fake accuracy.** 94% (pilot) became 78% on later revisits and 18 to 24% on another day, for the same kind of features. Always report the honest split and label the leaky one as leaky.
@@ -1963,8 +1986,11 @@ Contents:
 - **Test the whole chain, not only the model.** Gemini's answer was right and a later rule replaced it (entry 103): score what the app finally shows.
 - **Keep the scorer fixed when a gate fails.** 93 -> 88 floors was a phantom stop in the new code, not a scoring problem (entry 103).
 
+- **Look at slides rendered, and check each sentence against its own figure.** The deck was committed unseen; the picture and the text next to it disagreed on five slides (entry 104).
+
 ## Open questions / next steps
 
+- **Slides (entry 104):** fill the four full names, reword the listed claims, export the PDF.
 - **v3 rides and search (entry 103):** ride the escalator and the lift once with the real iPhone 18 Pro; run `eval_gemini_v3.py` with a key; decide if the 8 s lock at escalators and the lift is too long in use.
 - **After the corrections (entry 102):** score the 28-Nov night recordings (entry 100) if their true places are known; measure the guard's cost on correct answers (`replay_1s.py`); compare the floor code with `fix/live-ip18`; correct the v2 `odd_dist.py` docstring on `main`.
 - **iPhone 18 Pro live walk (entry 99):** redo it with the phone in hand, flat, facing the door, away from the laptop, VPN quit, and write down each stand's place and time; then score it. Run `replay_1s.py` for the guard's cost when memory allows.
