@@ -29,7 +29,7 @@ STANDS_AFTER_S = 70.0   # an upload longer than one 60 s stop also lists its sta
 MAX_UPLOAD = 40_000_000          # a 60 s iPhone stop is ~1 MB, a 4-phone S24 stop ~4 MB
 LOCK = threading.Lock()
 LABELS = {}
-LIVE = {'tracker': None, 'status': {}, 'fix': None}   # set by --live; fix = last place the live model lit (entry 93)
+LIVE = {'tracker': None, 'status': {}, 'fix': None, 'phone': None}   # set by --live; fix = last place the live model lit (entry 93)
 STATE = {'session': ws.Session(5), 'models': None}
 NAME_OK = re.compile(r'^[a-z0-9_]{0,40}$')
 STATIC = {'/map/floor5.png': 'image/png', '/map/floor4.png': 'image/png', '/map/places.json': 'application/json',
@@ -112,6 +112,19 @@ class Handler(BaseHTTPRequestHandler):
                 if LIVE['tracker'] is not None:
                     LIVE['tracker'].set_floor(int(q['floor']))
                 return self._send(200, self._state())
+        if u.path == '/api/control':                        # Play / Pause in phyphox (entry 105)
+            origin, phone = self.headers.get('Origin'), LIVE['phone']
+            if origin and urlparse(origin).netloc != self.headers.get('Host'):
+                return self._send(403, {'error': 'only this page may start or stop the phone'})
+            if phone is None or q.get('cmd') not in ('start', 'stop'):
+                return self._send(400, {'error': 'cmd must be start or stop, in live mode'})
+            try:
+                phone.control(q['cmd'])
+            except RuntimeError as e:
+                return self._send(502, {'error': f'{e}. Look at the phone.'})
+            except (OSError, ValueError):
+                return self._send(502, {'error': 'Cannot reach phyphox. Keep it open in front on the phone, remote access on.'})
+            return self._send(200, {'ok': True})
         if u.path != '/api/upload':
             return self._send(404, {'error': 'not found'})
         kind, truth = q.get('kind', 'auto'), q.get('truth', '')
@@ -206,7 +219,7 @@ def main(argv):
     LABELS.update(ws.place_labels())
     STATE['session'] = ws.Session(a.floor)
     if a.live:
-        phone = live.Phyphox(a.live)
+        phone = LIVE['phone'] = live.Phyphox(a.live)
         LIVE['tracker'] = live.LiveTracker(STATE['models'], a.device, a.floor)
         LIVE['tracker'].arrival = search.arrival
         threading.Thread(target=live.run, args=(phone, LIVE['tracker'], LIVE['status'], threading.Event()), daemon=True).start()

@@ -164,6 +164,8 @@
   /* Go button: translucent accent, like the sliding circles */
   .btn { background: color-mix(in srgb, var(--accent) 42%, transparent); color:var(--ink); -webkit-backdrop-filter:blur(8px) saturate(1.3); backdrop-filter:blur(8px) saturate(1.3); box-shadow: inset 0 1px 0 rgba(255,255,255,.2); }
   /* walking guide in the left panel (branded route colour + glass rim); shown only while walking */
+  .play { display:flex; align-items:center; gap:10px; margin-top:10px; } .play[hidden] { display:none; }
+  .play .btn { display:inline-flex; align-items:center; gap:8px; min-height:44px; flex:none; } .play svg { width:14px; fill:currentColor; } .play .btn:disabled { opacity:.55; cursor:default; }
   .walkguide { margin:0 0 12px; padding:10px 14px; border-radius:12px; color:var(--on-route);
     background: linear-gradient(180deg, color-mix(in srgb, var(--route) 90%, transparent), color-mix(in srgb, var(--route) 74%, transparent));
     box-shadow: var(--g-shadow), inset 0 1px 0 rgba(255,255,255,.4); }
@@ -229,6 +231,7 @@
       <span class="wc">WC: <span class="seg" role="group" aria-label="Toilet filter (neither = any toilet)"><button type="button" data-gender="male" aria-pressed="false">Male</button><button type="button" data-gender="female" aria-pressed="false">Female</button></span></span>
       <button type="button" id="distbtn" class="toggle" aria-pressed="true" title="Show or hide the distance labels on the map">Distances</button>
     </div>
+    <div class="play" id="play" hidden><button type="button" class="btn" id="playbtn" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path id="playicon" d="M4 2v12l10-6z"/></svg><span id="playtext">Play</span></button><span class="muted" id="playnote" role="status"></span></div>
   </header>
 
   <section class="mapbox" aria-label="Map">
@@ -482,15 +485,35 @@ function liveResult(st) {
   if (st.mode === 'walking') return hold && !st.dot ? hold : { kind: 'walk', floor: st.floor, dot: st.dot, live: true };
   return null;
 }
+// Entry 105: Play / Pause starts and stops phyphox on the phone; what the phone reports decides what the button shows.
+let playWant = null, playTill = 0, playErr = '', playOn = false;
+function drawPlay(L) {
+  $('play').hidden = false;
+  if (playOn !== !!L.measuring) playErr = '';
+  playOn = !!L.measuring;
+  if (playWant === playOn) playWant = null;
+  else if (playWant !== null && Date.now() > playTill) { playWant = null; playErr = 'phyphox did not react. Look at the phone.'; }
+  const busy = playWant !== null;
+  $('playbtn').disabled = busy || !L.connected;
+  $('playtext').textContent = busy ? (playWant ? 'Starting…' : 'Pausing…') : playOn ? 'Pause' : 'Play';
+  $('playicon').setAttribute('d', playOn ? 'M3 2h4v12H3zM9 2h4v12H9z' : 'M4 2v12l10-6z');
+  $('playnote').textContent = !L.connected ? 'Phone not reachable. Keep phyphox open in front, remote access on.' : playErr || (playOn ? 'Recording' : 'Paused');
+}
+$('playbtn').onclick = async () => {
+  playWant = !playOn; playTill = Date.now() + 6000; playErr = '';
+  $('playbtn').disabled = true; $('playtext').textContent = playWant ? 'Starting…' : 'Pausing…';
+  try { await call('/api/control?cmd=' + (playWant ? 'start' : 'stop'), { method: 'POST' }); } catch (e) { playErr = e.message; playWant = null; }
+};
 async function pollLive() {
   let L;
-  try { L = await call('/api/live'); } catch (e) { $('livestatus').textContent = 'Server not reachable'; return setTimeout(pollLive, 2000); }
+  try { L = await call('/api/live'); } catch (e) { $('livestatus').textContent = $('playnote').textContent = 'Server not reachable'; $('playbtn').disabled = true; return setTimeout(pollLive, 2000); }
   if (!L.enabled) return;                       // upload-only mode: nothing to do
   $('live').hidden = false;
+  drawPlay(L);
   const st = L.state || {};
   $('livestatus').textContent = !L.connected ? `Not connected to the phone. ${L.error || ''}` :
-    !L.measuring ? 'Connected. Press ▶ in phyphox to start measuring.' : `Connected · ${L.device} · recording · phone time ${st.now ?? '-'} s`;
-  $('livesaved').textContent = L.last_recording ? `Last recording saved: ${L.last_recording.file} (${L.last_recording.seconds} s)` : 'Pause phyphox to save the recording.';
+    !L.measuring ? 'Connected. Press Play here (or ▶ in phyphox) to start measuring.' : `Connected · ${L.device} · recording · phone time ${st.now ?? '-'} s`;
+  $('livesaved').textContent = L.last_recording ? `Last recording saved: ${L.last_recording.file} (${L.last_recording.seconds} s)` : 'Pause to save the recording.';
   const mode = st.mode || 'waiting';
   $('livemode').textContent = mode === 'walking' ? `Walking · ${st.steps} steps` :
     mode === 'standing' ? `Standing ${st.still_s} s… (place at 1 s)` : mode === 'stop' ? `Stopped ${st.still_s} s` : 'Waiting for data';

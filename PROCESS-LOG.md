@@ -113,6 +113,7 @@ Contents:
 102. 30 Nov: corrections to entries 95, 96 and 99 (cause not proven, circular place match, guard changed after seeing the trial)
 103. 30 Nov: v3: faster floor switch, point locked while riding, step and map switch with the floor, "near" search fixed (recordings only, Gemini not called)
 104. 30 Nov: slide deck polished (layout, figures, PDF, route map); wording unchanged, wrong claims listed for the team
+105. 30 Nov: Play / Pause button on the page (phyphox must stay in front); one-iPhone version checked, not built
 - Lessons learned
 - Open questions / next steps
 - See also `PROJECT-STORY.md` (repo root): the whole project as a readable narrative, with links to these entries
@@ -1899,6 +1900,22 @@ Contents:
 - **What changed because of it:** the deck, its README, two new pictures.
 - **Links:** `phase2/presentation/` (`index.html`, `README.md`, `fig/tsne-crop.png`, `fig/app-live.jpg`, `route_check_2026-11-30.txt`); entries 91, 100, 101, 103.
 
+## 105. 30 Nov: Play / Pause button on the page; running everything on one iPhone checked and not built
+
+- **What we tried:** the user asked to use the app on the phone without the laptop, and for a play / pause in the app that runs phyphox.
+- **Why:** they expected phyphox to pause when they switch to the browser.
+- **How:** read the source code of phyphox-ios and of Expo's sensor package; added the button (`index.html`), `POST /api/control` (`server.py`), `Phyphox.control` (`live.py`) and `test_control.py` (fake phyphox with its paused clock). Clicked in headless Chrome against that fake phone at 320, 390, 768 and 1280 px.
+- **Result:**
+  - **They were right:** phyphox on iPhone lists no background mode, and its remote access runs inside the app. A button on a page in the same iPhone cannot keep it running. Safari gives a web page no magnetometer and no barometer.
+  - **The user chose the button only** (of: own app in Expo Go, button, both, after the deadline). Laptop on, phyphox in front on the iPhone, page on the laptop or a second device.
+  - **Bug found while building it:** phyphox's clock stands still during a pause, so after Pause, walk, Play the old stand went on and the old place's samples were mixed into the new guess. Each Play now starts a fresh stand. `test_resume_at_another_place` fails without this line and passes with it. Floor and last place are kept, and a floor change during the pause is still noticed.
+  - The button shows what the phone reports, and says why when phyphox refuses, does not react or cannot be reached. Only `start` and `stop` are accepted, never `clear` or `set`, and a request from another website is refused (403).
+  - Tests: 68 run, all pass (control 4, ride 14, search 33, walksense 16, live 1). No errors in the page.
+- **Failures on the way:** the first attempt to write the files through the shell broke on quotes and changed nothing.
+- **Outcome:** the button works against a fake phone. **Not tried on a real iPhone.**
+- **What changed because of it:** `phase2/v3/upload/` (`index.html`, `live.py`, `server.py`, `test_control.py`, `README.md`). Nothing downloaded or published.
+- **Links:** `phase2/v3/upload/`; entries 26, 99, 103.
+
 ## Lessons learned
 
 - **Same-recording splits give fake accuracy.** 94% (pilot) became 78% on later revisits and 18 to 24% on another day, for the same kind of features. Always report the honest split and label the leaky one as leaky.
@@ -1988,8 +2005,11 @@ Contents:
 
 - **Look at slides rendered, and check each sentence against its own figure.** The deck was committed unseen; the picture and the text next to it disagreed on five slides (entry 104).
 
+- **A paused sensor app freezes its clock.** Samples from before and after a pause look continuous, so anything that averages over time must be reset on every play (entry 105).
+
 ## Open questions / next steps
 
+- **Play / Pause (entry 105):** press it once with the real iPhone. Running without the laptop needs our own app (Expo Go, with the tracker moved to the phone); not started.
 - **Slides (entry 104):** fill the four full names, reword the listed claims, export the PDF.
 - **v3 rides and search (entry 103):** ride the escalator and the lift once with the real iPhone 18 Pro; run `eval_gemini_v3.py` with a key; decide if the 8 s lock at escalators and the lift is too long in use.
 - **After the corrections (entry 102):** score the 28-Nov night recordings (entry 100) if their true places are known; measure the guard's cost on correct answers (`replay_1s.py`); compare the floor code with `fix/live-ip18`; correct the v2 `odd_dist.py` docstring on `main`.

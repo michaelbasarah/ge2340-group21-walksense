@@ -5,6 +5,7 @@
   python server.py --live http://<phone-ip> --device iPhone19,2  # then: the map page updates live
 
 phyphox REST calls used (from the official web interface's code, phyphox-webinterface/index.html):
+  /control?cmd=start | stop   -> {"result": true}: the page's Play / Pause, entry 105 (never 'clear')
   /get?<buf>=<last value of ref>%7C<ref>&<ref>=<last value>   -> only newer samples ("full" = all)
   response {"buffer": {name: {"buffer": [...], ...}}, "status": {"measuring", "session", ...}}
 Buffer names are read from /config if the phone offers it (not confirmed in the docs we could
@@ -151,6 +152,11 @@ class Phyphox:
 
     def restart(self):
         self.last = {}
+
+    def control(self, cmd):
+        """'start' or 'stop' the measurement in phyphox (entry 105). It answers only while it is open in front on the phone."""
+        if self._json('/control?cmd=' + cmd).get('result') is not True:
+            raise RuntimeError(f'phyphox refused to {cmd}')
 
 
 try:                                                  # written by odd_dist.py (entry 99); missing = guard off
@@ -491,6 +497,8 @@ def run(phone: Phyphox, tracker: LiveTracker, status: dict, stop_event: threadin
                 phone.restart(); quiet = 0.0
             if measuring and rec is None:
                 rec, started = {k: [] for k in SENSORS}, time.time()
+                with tracker.lock:
+                    tracker.reset_data()                        # phyphox's clock stands still while paused: you may have moved
             if rec is not None:
                 for k, a in chunk.items():
                     rec[k].append(a)
