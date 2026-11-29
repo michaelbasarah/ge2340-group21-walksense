@@ -106,7 +106,9 @@ Contents:
 95. 28 Nov: 27-Nov iPhone 18 Pro stops added (session 27nov); held-out test 5/11 whole stop, floor 11/11
 96. 28 Nov: live mode: guess after 1 s still, floor waits for late pressure (replay floor 143 -> 167/170), floor switch while walking
 97. 28 Nov: the new app moved to phase2/v2/upload; phase2/new/upload back to main e642d0b
+98. 28 Nov: v3 app (new UI + smarter search) on top of v2; live-walk trial blocked by the laptop VPN; handoff
 99. 28 Nov: iPhone 18 Pro live trial: phyphox-restart bug froze every play after the first (fixed), phone held unlike training, not-sure guard, uploads list stands
+100. 29 Nov: the 28-Nov late-night iPhone 18 Pro re-run replays clean through the live code: floor 5<->4 tracked, 0 "not sure"; 7 recordings committed
 - Lessons learned
 - Open questions / next steps
 - See also `PROJECT-STORY.md` (repo root): the whole project as a readable narrative, with links to these entries
@@ -1801,6 +1803,16 @@ Contents:
   - (5) The guard cannot make a phone lying on a laptop right; it only says "not sure".
 - **What changed because of it:** live mode keeps following after a new phyphox play. An odd compass reading shows "not sure" instead of a confident wrong place. Uploads of walks list where you stood. README: hold the phone in your hand, flat, facing the door, away from the laptop.
 - **Links:** `phase2/v2/upload/live.py`, `walksense.py`, `server.py`, `index.html`, `odd_dist.py`, `replay_trial.py`, `eval_27nov.py`, `test_live.py`, `test_walksense.py`, `README.md`, `out/odd_dist.json`, `out/trial_2026-11-28.json`, `out/ip18_27nov_test.json`; entries 95, 96, 97, 98.
+
+## 100. 29 Nov: the 28-Nov late-night iPhone 18 Pro re-run replays clean through the live code — floor 5<->4 tracked, 0 "not sure"
+
+- **What we tried:** Dicta re-ran the live walk late on 28 Nov on her iPhone 18 Pro (iPhone19,2) after the entry-99 fixes and with the laptop VPN off (the entry-98 blocker), and reported it worked. The 7 phyphox plays the server saved (`phase2/v3/upload/recordings/`, 23:14-23:39 HKT) sat in the gitignored upload folder and were not in git. We preserved them and replayed them through the current live code to confirm the pipeline runs end to end without the phone.
+- **Why:** `phase2/v3/upload/recordings/` is gitignored (phone/test uploads stay local), so a good trial would be lost; a teammate (and the demo) needs to reproduce it from the repo alone.
+- **How:** copied the 7 ZIPs to `phase2/v3/live-trial-2026-11-28/recordings-night/` (same place as the afternoon trial of entry 98, a new sibling folder; not gitignored, added normally) with a README. New `phase2/v3/upload/replay_night.py` streams each play through the current `live.stands()` (one fresh `LiveTracker`, device `iPhone19,2`, start floor 5, 0.5 s steps) exactly as the app's `Upload a recording` does, and writes `out/trial_2026-11-28-night.json`. Ground truth per stand was not written down this run, so this is a functional replay (floor + place + lit produced), not a scored-accuracy run.
+- **Result** (`out/trial_2026-11-28-night.json`): all 7 plays load and produce stands — **55 stands total, 41 lit, 0 flagged "not sure"** (`odd_dist` 22.941 uT, entry 99). Per play: `231419` 10 stands / 9 lit (floor-5 loop y5302->sr9->y5202->exit10->canteen->lift_stairs5), `231758` 3 / 2 (lift_stairs5->y5401->y5302), `231922` 23 / 17 (floor 5 -> **floor 4** esca_down/exit5_door, through y4502/lt2b/lt1b/lt1a/gate, back **up to floor 5** at esca_up), `232733` 7 / 4 (floor 5 -> floor 4 exit10_door at the end), `233037` 1 / 1 (male_toilet), `233055` 8 / 5 (female_toilet/sr9/y5202), `233743` 3 / 3 (y5302/y5202/female_toilet). The barometer caught both floor changes in `231922` live.
+- **Outcome:** success (functional). The re-run reproduces from the repo without the phone; the floor tracker followed a real 5->4->5 walk and nothing was flagged "not sure", the opposite of the afternoon trial (entry 99: 4 of 6 flagged on the play where the phone lay on the laptop). It is not an accuracy number: no per-stand truth was recorded, and the magnetic fingerprint still wanders among nearby rooms (entries 98, 99). For scored numbers use the recorded sessions (`live.py check`), not this walk.
+- **What changed because of it:** the clean late-night trial is in the repo (`recordings-night/` + README) and regenerable with one command, so the demo can be shown from the recordings if the live phone link fails again.
+- **Links:** `phase2/v3/live-trial-2026-11-28/recordings-night/` (7 phyphox ZIPs + README), `phase2/v3/upload/replay_night.py`, `phase2/v3/upload/out/trial_2026-11-28-night.json`; entries 98, 99.
 
 ## Lessons learned
 
