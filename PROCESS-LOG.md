@@ -109,6 +109,7 @@ Contents:
 98. 28 Nov: v3 app (new UI + smarter search) on top of v2; live-walk trial blocked by the laptop VPN; handoff
 99. 28 Nov: iPhone 18 Pro live trial: phyphox-restart bug froze every play after the first (fixed), phone held unlike training, not-sure guard, uploads list stands
 100. 29 Nov: the 28-Nov late-night iPhone 18 Pro re-run replays clean through the live code: floor 5<->4 tracked, 0 "not sure"; 7 recordings committed
+101. 29 Nov: Phase 2 presentation deck (`phase2/presentation/`) — HTML slides, visualization-led, 3 interactive viz + our analysis figures; handoff notes for the team
 - Lessons learned
 - Open questions / next steps
 - See also `PROJECT-STORY.md` (repo root): the whole project as a readable narrative, with links to these entries
@@ -1813,6 +1814,16 @@ Contents:
 - **Outcome:** success (functional). The re-run reproduces from the repo without the phone; the floor tracker followed a real 5->4->5 walk and nothing was flagged "not sure", the opposite of the afternoon trial (entry 99: 4 of 6 flagged on the play where the phone lay on the laptop). It is not an accuracy number: no per-stand truth was recorded, and the magnetic fingerprint still wanders among nearby rooms (entries 98, 99). For scored numbers use the recorded sessions (`live.py check`), not this walk.
 - **What changed because of it:** the clean late-night trial is in the repo (`recordings-night/` + README) and regenerable with one command, so the demo can be shown from the recordings if the live phone link fails again.
 - **Links:** `phase2/v3/live-trial-2026-11-28/recordings-night/` (7 phyphox ZIPs + README), `phase2/v3/upload/replay_night.py`, `phase2/v3/upload/out/trial_2026-11-28-night.json`; entries 98, 99.
+
+## 101. 29 Nov: Phase 2 presentation deck — HTML slides, visualization-led, committed for the team to continue
+
+- **What we tried:** build the Phase 2 presentation as a self-contained HTML deck (for live screen-share in the Zoom recording and to embed our own visualizations), then push it to the repo so a teammate can keep editing. Requested: visualization-led, not a text deck; include the visualizations we made and add interactive ones.
+- **Why:** slides are a graded deliverable (20 pts, PDF) and the video (20 pts) shows slides + a live demo; the team needed a shared, editable starting point with the real figures and numbers already in place.
+- **How:** `phase2/presentation/index.html` — one file (HTML+CSS+JS), dark 16:9 "instrument" theme, keyboard nav, print-to-PDF CSS (one slide per page), 18 slides following the report sections. Embeds 7 analysis figures copied from `phase2/new/results-pack/out/` and `phase2/new/day3/out/` into `fig/`. Three **interactive** visualizations built in-page: (1) a kNN classifier demo (illustrative synthetic 2D, deterministic); (2) a neighbour graph drawn on the real floor plan with each place sized/coloured by its real self-match % read from `fig_knn_neighbour_graph`; (3) a routing map from the real corridor graph — `phase2/v3/upload/map/floorplan.json` trimmed into `geo.json` (14+12 places, 18+13 edges, 3 inter-floor links) and routed with Dijkstra. All quoted numbers come from `PROJECT-STORY.md` / this log (honest LOSO 191/379 = 50.4%, ip18 60/85 = 70.6%, chance 3.8%, Gemini 124/128, A* 650/650, floor 26/26 & 42/42, rule (d) 20/32->30/32, Wi-Fi ~10%). `README.md` (present/export/sources) and `SESSION-NOTES.md` (handoff: decisions + open items) added.
+- **Result:** deck opens in any browser and exports to PDF; three interactive panels (kNN demo, neighbour graph, routing map) run client-side with no dependencies beyond Google Fonts. Script checked for bracket balance and valid inlined JSON (no JS runtime check available in this environment — not visually previewed here).
+- **Outcome:** draft deck delivered and committed for the team to continue. Open items (in `SESSION-NOTES.md`): fill the four members' full names + roles on slide 1 (required at the video start); decide live screen-share vs embedding the demo video (slide 16); optionally embed `phase2/map-ui/dist/Wayfind.html`; rewrite the slide copy in our own words (course LLM rule); export the final PDF.
+- **What changed because of it:** the repo now carries an editable Phase 2 slide deck with our real figures + interactive viz, plus a handoff note.
+- **Links:** `phase2/presentation/index.html`, `phase2/presentation/README.md`, `phase2/presentation/SESSION-NOTES.md`, `phase2/presentation/geo.json`, `phase2/presentation/fig/`; sources `phase2/new/results-pack/out/`, `phase2/new/day3/out/`, `phase2/v3/upload/map/floorplan.json`; entries 91, 100.
 
 ## Lessons learned
 
