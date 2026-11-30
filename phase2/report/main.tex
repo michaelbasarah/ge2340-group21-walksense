@@ -1,0 +1,290 @@
+% ======================= COMPILATION NOTICE =======================
+% Built from Phase2_Template.tex (repo root). Section titles, their order
+% and the style file are unchanged. Compile on Overleaf: upload this file,
+% ge2340_project.sty and the fig/ folder, compiler pdfLaTeX.
+%
+% STATUS: SCAFFOLD. Tables, figures, numbers and references are filled in
+% from our own output files. The PROSE IS NOT WRITTEN: course LLM policy
+% ("NOT allowed to use these tools to generate text from scratch") and the
+% repo CLAUDE.md rule. Every red "TEAM WRITES" box lists the facts that
+% section needs; write the paragraph in your own words, then delete the box.
+% An LLM may then polish (not write) your paragraphs.
+%
+% Before submission: 0 red boxes, 4--6 pages incl. references, real
+% student IDs/emails, captions reread and reworded in your own words.
+% ==================================================================
+
+\documentclass{article}
+
+% ======================= REQUIRED STYLE =======================
+\usepackage[preprint]{ge2340_project}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+
+% ---- scaffold helper: DELETE this macro and every use before submission ----
+\newcommand{\teamwrite}[1]{\par\smallskip\noindent\fcolorbox{red}{red!4}{%
+  \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\footnotesize
+  \textbf{\textcolor{red}{TEAM WRITES (own words, then delete box):}} #1}}\par\smallskip}
+
+\title{Phase 2: AI Project Report\\
+\large WalkSense: Camera-Free Indoor Wayfinding on CityU's Academic Building with Phone Sensors}
+% ^ title is a suggestion; change freely.
+
+\author{
+  Emmanuelle Sebastian Sanjaya (Student ID: [ID])\\
+  \texttt{[email]@my.cityu.edu.hk}
+  \And
+  Chris Amadeus Putra Simatupang (Student ID: [ID])\\
+  \texttt{[email]@my.cityu.edu.hk}
+  \AND
+  Benedicta Amabel Riyadi (Student ID: [ID])\\
+  \texttt{[email]@my.cityu.edu.hk}
+  \And
+  Michael Terence Basarah (Student ID: [ID])\\
+  \texttt{[email]@my.cityu.edu.hk}
+}
+
+\begin{document}
+\maketitle
+
+\noindent\textbf{Project repository:} \url{https://github.com/michaelbasarah/ge2340-group21-walksense}\\
+\textbf{Project demo or supplementary link:} \url{https://[link-to-demo-video-or-drive]}
+
+% ======================= Required sections (do NOT rename) =======================
+
+\section{Introduction \& Problem Recap}
+
+\teamwrite{About 150--200 words. Facts to cover:
+(1) Problem: CityU academic buildings are a maze of wings, floors and links; GPS does not work indoors and cannot tell floors apart; CityU has no public indoor floor plan.
+(2) Users: new students, visitors, exchange students looking for a room, toilet, exit or lecture theatre.
+(3) Idea (Phase 1): type where you want to go; the phone says where you are and how to get there, using only sensors every phone already has (no camera, no beacons).
+(4) Three AI tasks: request understanding (text $\rightarrow$ place ID), route planning (graph search), positioning (classification of the place from magnetometer, barometer, Wi-Fi).
+(5) Scope shrank to AC1 floors 5 and 4, 26 places.
+(6) One-sentence outcome: honest leave-one-session-out place accuracy 50.4\% (chance 3.8\%), 70.6\% on the demo phone; floor from the barometer; routing exact; LLM request matching 124/128. Lead with the main finding: our first 94\% was data leakage.}
+
+\section{Data Collection \& Methodology}
+
+\teamwrite{About 350--450 words. Facts (PROJECT-STORY.md \S2, PROCESS-LOG entries in brackets):
+\textbf{Collection.} phyphox \cite{phyphox} records magnetometer, accelerometer, gyroscope, barometer; WiGLE \cite{wigle} logs Wi-Fi on Android. Protocol: stand about 60\,s at each place (``stop''), record each corridor between places (``walk''), loop through both floors. Collection rules learned from failures and written into DAY3-CHECKLIST: phone flat, top edge facing the door, one new recording per stop, every phone records its own stops and walks [11--15, 17].
+\textbf{Size.} Table~\ref{tab:data}. Headline set: 379 stop recordings, 26 places, 5 handsets; split20 = 1092 pieces of 20\,s.
+\textbf{Labelling and cleaning.} labels came from the collectors' own names, not timing guesses (3 timing guesses were all wrong [69]); 36 duplicate ZIPs removed only after SHA-256 check [68]; Chris's A56 night run excluded from the headline because its magnetometer read a median 110.9\,$\mu$T vs 40--45\,$\mu$T on other days (hard-iron offset, found without labels) [77, 91].
+\textbf{Methods + baselines.} Positioning: kNN \cite{coverhart} over 2\,s windows, features $|B|$, $B_{xyz}$, tilt, Wi-Fi RSSI, barometer floor, fused with learned weights (deployable weights: xyz 0.4, tilt 0.1, floor 0.5, $k{=}25$); baselines = each feature alone, equal weights, chance. Prior work: Wi-Fi fingerprinting \cite{radar}, magnetic fingerprinting \cite{chung,haverinen}. HMM tracker on the corridor graph \cite{rabiner} tried as a comparison. Floor: barometer ``step tracking'' (pressure jump between consecutive stops) vs a fixed threshold; rule (d) falls back to a magnetic vote when pressure is missing [74]. Routing: A* \cite{astar} checked against Dijkstra \cite{dijkstra}. Requests: keyword, sentence embeddings \cite{sbert}, LLM \cite{gemini} with an offline keyword$\rightarrow$fuzzy fallback; LLM may answer only a real place ID.
+\textbf{Evaluation design (key choice, justify!).} Leave one whole session out (LOSO) as the honest test; also report grouped-by-stop, by recording (partly leaky) and random windows (leaky) to show leakage \cite{leakage}. Pre-registered before results: never-correct places [41], floor rules [74, 76], request-matching dev/test split [57].
+\textbf{Privacy/safety.} No camera, no personal data; Wi-Fi logs only access-point IDs; only the typed query goes to the LLM; data collected by team members on themselves; disabled-access mode routes via lifts and disabled toilets only.}
+
+\begin{table}[t]
+  \centering
+  \caption{Collection sessions (AC1, floors 5 and 4). ip16 = iPhone17,4, ip18 = iPhone19,2, S24 = SM-S9280, A55 = SM-A556E, A56 = SM-A566B. Counts are recordings over all phones of the session.}
+  \label{tab:data}
+  \small
+  \begin{tabular}{llrl}
+    \toprule
+    Session & Handsets & Recordings & Note \\
+    \midrule
+    23 Nov        & ip16                    & 42 stops + 37 walks & first two-floor loop, gyroscope added \\
+    24 Nov s1     & ip18, S24, A55, A56      & 220 & 27 stops + 28 walks per phone \\
+    24 Nov s2     & ip16, S24                & 108 & 26 stops + 28 walks per phone \\
+    25 Nov        & ip18, A55, A56           & 161 & 26 stops + 28 walks; Wi-Fi at 26/26 stops \\
+    25 Nov night  & ip18, A56, ip16          & 169 & A56 takes excluded (magnetometer offset) \\
+    26 Nov        & ip16                     & 52  & 25 stops + 27 walks \\
+    27 Nov        & ip18                     & 11 stops & held-out test of the demo phone \\
+    \midrule
+    \multicolumn{4}{l}{Headline evaluation set: 379 stop recordings, 26 places, 5 handsets (1092 pieces of 20\,s).} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+% Sources: PROJECT-STORY.md section 2; PROCESS-LOG entries 7, 23, 28, 72, 73, 91, 95.
+% 14 and 17 Nov (early pilots, untrusted labels) left out of the table; mention in text if wanted.
+
+\section{Implementation Details}
+
+\begin{figure}[t]
+  \centering
+  \begin{tikzpicture}[
+      box/.style={draw, rounded corners=2pt, align=center, font=\footnotesize, minimum height=0.95cm, text width=2.35cm, fill=#1},
+      box/.default=white, ar/.style={-{Latex[length=2mm]}, thick}]
+    \node[box=blue!8] (phone) {Phone (phyphox)\\mag, accel, gyro,\\barometer};
+    \node[box=blue!8, below=0.35cm of phone] (text) {Typed request\\``nearest toilet''};
+    \node[box=green!8, right=0.55cm of phone] (pos) {Positioning\\fused kNN\\+ floor rule (d)};
+    \node[box=green!8, right=0.55cm of text] (req) {Request matching\\LLM $\rightarrow$ place ID\\(offline: keyword, fuzzy)};
+    \node[box=green!8, right=0.55cm of pos, yshift=-0.65cm] (route) {Routing\\A* on corridor\\graph (26 places)};
+    \node[box=orange!10, right=0.55cm of route] (ui) {Web app\\map, route card,\\live position};
+    \draw[ar] (phone) -- (pos);
+    \draw[ar] (text) -- (req);
+    \draw[ar] (pos) -- node[above, font=\scriptsize, sloped]{From} (route);
+    \draw[ar] (req) -- node[below, font=\scriptsize, sloped]{To} (route);
+    \draw[ar] (route) -- (ui);
+  \end{tikzpicture}
+  \caption{WalkSense pipeline. The phone only records; all AI runs on a laptop server.}
+  \label{fig:workflow}
+\end{figure}
+
+\teamwrite{About 250--350 words; refer to Fig.~\ref{fig:workflow}. Facts:
+(1) Phone runs phyphox; laptop Python server (\texttt{phase2/v3/upload/}) either receives an uploaded phyphox ZIP or reads phyphox remote access live while walking [24--27].
+(2) Positioning: 2\,s windows, standardised features, weighted kNN (scikit-learn \cite{sklearn}); a model per phone model (demo = ip18 only, because pooling ip16 did not help: 57/85 vs 65/85 [89]); place shown (``lit'') only when confident; ``not sure'' guard when the field is further than 22.9\,$\mu$T from all training windows [99].
+(3) Floor: barometer step tracking with rule (d) [74, 90].
+(4) Map: metric floor plan of both floors traced over the Google indoor map, 0.75\,m RMS against Google pins [70]; corridor graph with lift, stairs and escalators as separate connectors; Disabled mode [78, 93].
+(5) Request matching: Gemini free tier when a key exists, keyword$\rightarrow$fuzzy offline otherwise; no RAG because all 26 places fit in the prompt [84]; search reads both start and destination (``I'm in Y5-202, nearest exit'') [93].
+(6) Reproducibility: every number generated by \texttt{results-pack/build.py} from output files; deterministic kNN reruns [91]. Do not paste code; point to the repo.}
+
+\section{Results \& Evaluation}
+
+\begin{table}[t]
+  \centering
+  \caption{Place accuracy of the kNN positioning (26 places, chance 3.8\%). Honest = leave one session out over 379 stop recordings; the two right columns use the same classifier with leaky splits and are shown only to expose leakage.}
+  \label{tab:main-results}
+  \small
+  \begin{tabular}{lccc}
+    \toprule
+    Features & Honest (LOSO) $\uparrow$ & By recording (partly leaky) & Random windows (leaky) \\
+    \midrule
+    Barometer floor only      & 30/379 = 7.9\%  & 32/379 = 8.4\%   & -- \\
+    Field strength $|B|$ only & 37/379 = 9.8\%  & 33/379 = 8.7\%   & 48.3\% \\
+    Wi-Fi only                & 40/379 = 10.6\% & 119/379 = 31.4\% & 45.0\% \\
+    Tilt ($B_\text{vert}, B_\text{horiz}$) & 59/379 = 15.6\% & 57/379 = 15.0\% & 73.5\% \\
+    Field vector $B_{xyz}$    & 164/379 = 43.3\% & 152/379 = 40.1\% & 97.3\% \\
+    Fused, equal weights      & 166/379 = 43.8\% & 168/379 = 44.3\% & -- \\
+    \textbf{Fused, learned weights} & \textbf{191/379 = 50.4\%} [45--55] & 190/379 = 50.1\% & 99.1\% \\
+    \midrule
+    Fused, demo phone ip18 only & 60/85 = 70.6\% & -- & -- \\
+    Fused, 20\,s pieces (split20) & 527/1092 = 48.3\% & 601/1092 = 55.0\% & -- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+% Sources: phase2/new/results-pack/out/positioning_table.md and numbers.md
+% (fused.take.*, fused.split20.*), PROCESS-LOG 91. [45--55] = 95% CI.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.78\linewidth]{fig/honest_vs_leaky.png}
+  \caption{The same fused kNN scored four ways. Splitting randomly by window gives 99.1\%; holding out whole sessions gives 50.4\% (error bars: 95\% CI).}
+  \label{fig:leaky}
+\end{figure}
+
+\begin{table}[t]
+  \centering
+  \caption{Floor detection, request matching and routing.}
+  \label{tab:other}
+  \small
+  \begin{tabular}{llc}
+    \toprule
+    Component & Test & Result \\
+    \midrule
+    Floor, barometer step tracking & iPhone, per session (7 sessions) & 23/23 to 42/42; worst 23/27, 29/32 \\
+    Floor, fixed pressure threshold & same sessions & 9/23 to 25/25 \\
+    Floor, rule (d) (pressure, else magnetic vote) & 25 Nov night, pressure dropout & 30/32 (app before: 20/32) \\
+    Floor, held-out 27 Nov (ip18) & 11 new stops & 11/11 \\
+    \midrule
+    Request matching: keyword rules & 62 held-out queries & 44/62 \\
+    Request matching: sentence embeddings & 62 held-out queries & 44/62 \\
+    Request matching: keyword$\rightarrow$fuzzy$\rightarrow$LLM & 62 held-out queries & 56/62 \\
+    Request matching: LLM only & 62 held-out queries & 60/62 \\
+    Request matching: Gemini (prompt v1) & all 128 queries & 124/128 \\
+    \midrule
+    Routing: A* vs Dijkstra & all 650 place pairs & 650/650 identical \\
+    Routing by an LLM, place list only & invented hops & 59 of 93 \\
+    Routing by an LLM, corridor list given & invented hops & 0 of 203 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+% Sources: numbers.md d3.floor.* ; PROCESS-LOG 53, 55, 59, 64, 74, 75, 95;
+% table_request_matching.csv. "LLM only" on the 62 split = cached Claude answers
+% (table_request_matching.csv); Gemini 124/128 = entry 75. Say which LLM in the text.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.72\linewidth]{fig/phone_place.png}
+  \caption{Correct / total recordings per place and handset (fused kNN, leave one session out).}
+  \label{fig:phoneplace}
+\end{figure}
+
+\teamwrite{About 400--500 words; refer to every table and figure. Facts:
+\textbf{Positioning} (Table~\ref{tab:main-results}, Fig.~\ref{fig:leaky}): 50.4\% honest vs chance 3.8\% (about 13$\times$); field vector carries most of it; Wi-Fi only 10.6\% because WiGLE logs a network only when new or stronger, so a log is not a fingerprint [12, 31]; learned weights beat equal weights (166 $\rightarrow$ 191). Leakage: 99.1\% random vs 50.4\% LOSO; the 17-Nov pilot's 94.2\% was the same mistake [5].
+\textbf{Phone and place} (Fig.~\ref{fig:phoneplace}): ip18 60/85, A56 30/53, ip16 63/122, A55 21/53, S24 17/66, so the ranking is not ``iPhones first'' (ip16 below A56) [104]; best places canteen 15/18, entrance 12/13; worst lift\_stairs 3/17, LT1A 4/12; mistakes go to neighbouring rooms. Do NOT write ``floors never confused'': 374 of 4550 windows (8.2\%) went to the wrong floor in the kNN [104].
+\textbf{Floor} (Table~\ref{tab:other}, Fig.~\ref{fig:floor}): step tracking beats a fixed threshold because weather moves pressure (0.833\,hPa over a break on 24 Nov) while one floor is about 0.4--0.9\,hPa; S24 barometer unusable (5.08\,hPa same-floor jumps). Not every session is perfect: 23/27 and 29/32.
+\textbf{Held-out demo phone, failure case:} 27 Nov ip18 only 5/11 places (top-3 9/11), 6 wrong answers with $p\ge0.87$ [95]; live trial on 28 Nov got every place wrong: a phyphox-restart bug (fixed) and the phone held unlike training (lying on a laptop) [99]; the late-night re-run replayed 55 stands, floor 5$\rightarrow$4$\rightarrow$5 tracked, but no per-stand truth was written, so it is not an accuracy number [100].
+\textbf{Requests and routing}: Table~\ref{tab:other}; misses of the hybrid were all wrong local matches [64]; LLM invents corridors unless given the graph, which is why routing uses A*. 124/128 is prompt v1; the app's current prompt is not scored [103]. Hard queries were drafted with an LLM and not all reviewed by the team [57] -- say so.}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.62\linewidth]{fig/floor_timeline.png}
+  \caption{Barometer pressure at each stop, per session. Blue = floor 5, orange = floor 4, grey = S24 (unreliable), red rings = wrong floor.}
+  \label{fig:floor}
+\end{figure}
+
+\section{Discussion}
+
+\teamwrite{About 350--450 words. Points (pick, do not list all):
+\textbf{Strengths:} no camera, no beacons, no infrastructure; works offline except the LLM; floor detection reliable on iPhones; honest evaluation with pre-registered rules.
+\textbf{Weaknesses/limits:} about one in two places right across sessions; depends on holding the phone the same way (facing the door): heading-free tilt features only 15.6\%; the model is per phone model; magnetometers differ between handsets (r = 0.20 between two iPhones [14]) and can carry offsets (A56 night); only 2 floors of one building, 26 places, about one week of data; no scored live walk; user tests dropped [83].
+\textbf{Unique experiences / failed attempts (graders reward these):} 94\% pilot was leakage; ``stop = origin of next walk'' labels mislabelled 6 of 42 stops [9]; WhatsApp exports silently lost 73 files and stripped names [42, 79]; S24 barometer and the A56 offset; smoothing over time did not help because wrong answers are stable, not jumpy [61]; tracker v1 never recovered from one wrong stop [20]; split20's gain came from removing hard pieces, shown by a control [40]; live trial bug.
+\textbf{Risks and responsible deployment:} a confident wrong place could send someone the wrong way: hence the ``not sure'' guard and showing top-3; accessibility routes need on-site checks (lift times, step-free paths are guesses [78]); privacy: no location data leaves the laptop except the typed query to the LLM.
+\textbf{Improvements:} many more sessions per phone, a calibration step per handset, a Wi-Fi logger that records every scan, tracking along the route (tracker 20/26 vs snapshot 15/26 on one cross-handset replay [Table tracker\_vs\_snapshot]), a scored live walk.}
+
+\section{Conclusion}
+
+\teamwrite{About 100--150 words, no new results. Restate: what was built (three AI parts + web app); key numbers (50.4\% honest place accuracy vs 3.8\% chance, 70.6\% on the demo phone, floor from barometer, A* exact, LLM 124/128); unique finding (leakage: 99.1\% vs 50.4\%; Wi-Fi logs are not fingerprints); main limitation (cross-session/handset magnetic drift, no scored live walk); most promising next step.}
+
+% ======================= References (included in page limit) =======================
+\begin{thebibliography}{99}
+\small
+\bibitem{radar}
+P.~Bahl and V.~N. Padmanabhan, ``RADAR: An in-building RF-based user location and tracking system,'' in \emph{Proc. IEEE INFOCOM}, 2000, pp.~775--784.
+
+\bibitem{chung}
+J.~Chung, M.~Donahoe, C.~Schmandt, I.-J. Kim, P.~Razavai, and M.~Wiseman, ``Indoor location sensing using geo-magnetism,'' in \emph{Proc. ACM MobiSys}, 2011, pp.~141--154.
+
+\bibitem{haverinen}
+J.~Haverinen and A.~Kemppainen, ``Global indoor self-localization based on the ambient magnetic field,'' \emph{Robotics and Autonomous Systems}, vol.~57, no.~10, pp.~1028--1035, 2009.
+
+\bibitem{coverhart}
+T.~Cover and P.~Hart, ``Nearest neighbor pattern classification,'' \emph{IEEE Trans. Information Theory}, vol.~13, no.~1, pp.~21--27, 1967.
+
+\bibitem{rabiner}
+L.~R. Rabiner, ``A tutorial on hidden Markov models and selected applications in speech recognition,'' \emph{Proc. IEEE}, vol.~77, no.~2, pp.~257--286, 1989.
+
+\bibitem{astar}
+P.~E. Hart, N.~J. Nilsson, and B.~Raphael, ``A formal basis for the heuristic determination of minimum cost paths,'' \emph{IEEE Trans. Systems Science and Cybernetics}, vol.~4, no.~2, pp.~100--107, 1968.
+
+\bibitem{dijkstra}
+E.~W. Dijkstra, ``A note on two problems in connexion with graphs,'' \emph{Numerische Mathematik}, vol.~1, pp.~269--271, 1959.
+
+\bibitem{leakage}
+S.~Kaufman, S.~Rosset, C.~Perlich, and O.~Stitelman, ``Leakage in data mining: Formulation, detection, and avoidance,'' \emph{ACM Trans. Knowledge Discovery from Data}, vol.~6, no.~4, 2012.
+
+\bibitem{muralidharan}
+K.~Muralidharan, A.~J. Khan, A.~Misra, R.~K. Balan, and S.~Agarwal, ``Barometric phone sensors: More hype than hope!'' in \emph{Proc. ACM HotMobile}, 2014.
+
+\bibitem{sbert}
+N.~Reimers and I.~Gurevych, ``Sentence-BERT: Sentence embeddings using Siamese BERT-networks,'' in \emph{Proc. EMNLP-IJCNLP}, 2019, pp.~3982--3992.
+
+\bibitem{gemini}
+Gemini Team, Google, ``Gemini: A family of highly capable multimodal models,'' arXiv:2312.11805, 2023.
+
+\bibitem{sklearn}
+F.~Pedregosa \emph{et al.}, ``Scikit-learn: Machine learning in Python,'' \emph{Journal of Machine Learning Research}, vol.~12, pp.~2825--2830, 2011.
+
+\bibitem{phyphox}
+S.~Staacks, S.~H\"utz, H.~Heinke, and C.~Stampfer, ``Advanced tools for smartphone-based experiments: phyphox,'' \emph{Physics Education}, vol.~53, no.~4, 045009, 2018.
+
+\bibitem{wigle}
+WiGLE: Wireless Network Mapping, \url{https://wigle.net}, accessed Nov.~2026.
+\end{thebibliography}
+% \cite{muralidharan} fits the S24 barometer finding in Results/Discussion.
+% Every \bibitem must be cited at least once in the final text; drop unused ones.
+
+% Course policy reminder: LLMs may be used to refine and polish writing,
+% but may not be used to generate the submission text from scratch.
+
+\end{document}

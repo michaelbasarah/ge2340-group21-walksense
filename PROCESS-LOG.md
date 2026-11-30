@@ -114,6 +114,7 @@ Contents:
 103. 30 Nov: v3: faster floor switch, point locked while riding, step and map switch with the floor, "near" search fixed (recordings only, Gemini not called)
 104. 30 Nov: slide deck polished (layout, figures, PDF, route map); wording unchanged, wrong claims listed for the team
 105. 30 Nov: Play / Pause button on the page (phyphox must stay in front); one-iPhone version checked, not built
+106. 30 Nov: Phase 2 report scaffold (`phase2/report/`): template, tables, figures, references and per-section fact outlines; prose left to the team (course LLM rule)
 - Lessons learned
 - Open questions / next steps
 - See also `PROJECT-STORY.md` (repo root): the whole project as a readable narrative, with links to these entries
@@ -1915,6 +1916,15 @@ Contents:
 - **Outcome:** the button works against a fake phone. **Not tried on a real iPhone.**
 - **What changed because of it:** `phase2/v3/upload/` (`index.html`, `live.py`, `server.py`, `test_control.py`, `README.md`). Nothing downloaded or published.
 - **Links:** `phase2/v3/upload/`; entries 26, 99, 103.
+## 106. 30 Nov: Phase 2 report scaffold — template, tables, figures, references, fact outlines; prose left to the team
+
+- **What we tried:** the user asked to pull the repo and "make the project report (for phase 2) based on the project description and rubrics, aim highest score".
+- **Why:** the report is 30 of 100 Phase 2 points and is due 30 Nov. The Project Description's LLM policy says an LLM may not "generate text from scratch", and `CLAUDE.md` says not to draft report prose, so the agent built everything except the paragraphs.
+- **How:** `git pull` on `feat/v3-ui` (081b989 -> 4b4b83a) and `main` (-> 4c5da35). Requirements read from `Project-Description.pdf` (4 to 6 pages incl. references, six fixed sections, tables/figures, citations, public repo link) and `Phase2_Template.tex`. New `phase2/report/`: `main.tex` (template copied with section titles, order and style unchanged; authors from `phase1-work/Phase1_Proposal_v2.tex`, IDs/emails left as placeholders), `ge2340_project.sty` (copy of the root file), `fig/` (`honest_vs_leaky.png`, `phone_place.png`, `floor_timeline.png` copied from `phase2/new/results-pack/out/*_report.png`), `README.md` (compile steps, rubric checklist, claims not to make). Tables: sessions (PROJECT-STORY section 2; entries 7, 23, 28, 72, 73, 91, 95), positioning (`results-pack/out/positioning_table.md`, `numbers.md` `fused.take.*`, `fused.split20.*`), floor / request matching / routing (`numbers.md` `d3.floor.*`, `table_request_matching.csv`, entries 53, 55, 74, 75, 95). A TikZ pipeline figure. 14 references. One red "TEAM WRITES" box per section with the facts, entry numbers and a word budget.
+- **Result:** scaffold written; headline numbers in it: LOSO 191/379 = 50.4% (CI 45 to 55), ip18 60/85 = 70.6%, split20 527/1092 = 48.3%, random windows 99.1%; floor step tracking 23/23 to 42/42 (worst 23/27, 29/32) vs fixed threshold 9/23 to 25/25; rule (d) 30/32; request matching 44/62, 44/62, 56/62, 60/62, Gemini 124/128; A* = Dijkstra 650/650.
+- **Outcome:** partial by design. The prose is not written (course rule). **Not compiled**: no LaTeX on this machine, and running a downloaded LaTeX engine was blocked by the agent's permission check, so the first Overleaf build may show errors, and the page count (4 to 6) is unchecked until the team's text is in.
+- **What changed because of it:** the team has a template-compliant report with every number, table, figure and reference in place and a fact outline per section.
+- **Links:** `phase2/report/main.tex`, `phase2/report/README.md`, `phase2/report/fig/`; sources `phase2/new/results-pack/out/`, `PROJECT-STORY.md`; entries 91, 95, 99, 100, 103, 104.
 
 ## Lessons learned
 
@@ -2010,6 +2020,7 @@ Contents:
 ## Open questions / next steps
 
 - **Play / Pause (entry 105):** press it once with the real iPhone. Running without the laptop needs our own app (Expo Go, with the tracker moved to the phone); not started.
+- **Report (entry 106):** write the six sections in our own words from the red boxes in `phase2/report/main.tex`, fill IDs/emails and the video link, compile on Overleaf, check 4 to 6 pages, remove every box, cite every reference.
 - **Slides (entry 104):** fill the four full names, reword the listed claims, export the PDF.
 - **v3 rides and search (entry 103):** ride the escalator and the lift once with the real iPhone 18 Pro; run `eval_gemini_v3.py` with a key; decide if the 8 s lock at escalators and the lift is too long in use.
 - **After the corrections (entry 102):** score the 28-Nov night recordings (entry 100) if their true places are known; measure the guard's cost on correct answers (`replay_1s.py`); compare the floor code with `fix/live-ip18`; correct the v2 `odd_dist.py` docstring on `main`.
