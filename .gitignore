@@ -57,3 +57,12 @@ phase2/clean-data/2026-11-26-tian/clean/floor5/
 # 27-Nov evening (iPhone19,2) regenerable sensor CSVs (rebuild: python -I phase2/clean-data/2026-11-27/scripts/build_27nov.py)
 phase2/clean-data/2026-11-27/clean/floor4/
 phase2/clean-data/2026-11-27/clean/floor5/
+
+# Phase 2 report: private author IDs/emails and build outputs (local only)
+phase2/report/authors.tex
+phase2/report/main.pdf
+phase2/report/PREVIEW.md
+phase2/report/*.aux
+phase2/report/*.log
+phase2/report/*.out
+phase2/report/*.synctex.gz

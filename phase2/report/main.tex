@@ -1,4 +1,4 @@
-% ======================= COMPILATION NOTICE =======================
+  % ======================= COMPILATION NOTICE =======================
 % Built from Phase2_Template.tex (repo root). Section titles, their order
 % and the style file are unchanged. Compile on Overleaf: upload this file,
 % ge2340_project.sty and the fig/ folder, compiler pdfLaTeX.
@@ -12,6 +12,7 @@
 \documentclass{article}
 
 % ======================= REQUIRED STYLE =======================
+\PassOptionsToPackage{numbers,sort&compress}{natbib}
 \usepackage[preprint]{ge2340_project}
 
 \usepackage[utf8]{inputenc}
@@ -24,14 +25,19 @@
 \usepackage{microtype}
 \usepackage{xcolor}
 \usepackage{float}
+\usepackage{multicol}
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta}
+\setcitestyle{numbers,square}  % numbered [1] citations (the style's natbib defaults to author-year)
 
 \title{Phase 2: AI Project Report\\
-\large WalkSense: Camera-Free Indoor Wayfinding with Everyday Phone Sensors}
+\large WalkSense: Camera-Free Indoor Navigation with Everyday Phone Sensors}
 
+% Real IDs/emails live in authors.tex (gitignored, local only). Without it,
+% placeholders are printed so the public repo never shows them.
+\IfFileExists{authors.tex}{\input{authors.tex}}{%
 \author{
-  Emmanuelle Sebastian Sanjaya (Student ID: [ID])\\
+  \textbf{Emmanuelle Sebastian Sanjaya (Student ID: [ID])}\\
   \texttt{[email]@my.cityu.edu.hk}
   \And
   Chris Amadeus Putra Simatupang (Student ID: [ID])\\
@@ -42,39 +48,41 @@
   \And
   Michael Terence Basarah (Student ID: [ID])\\
   \texttt{[email]@my.cityu.edu.hk}
-}
+}}
 
 \begin{document}
 \maketitle
 
 \noindent\textbf{Project repository:} \url{https://github.com/michaelbasarah/ge2340-group21-walksense}\\
-\textbf{Project demo or supplementary link:} \url{https://[link-to-demo-video-or-drive]}
+\textbf{Project demo or supplementary link:} \href{https://drive.google.com/file/d/13l3fy4ieHazyKOaEKNVcPgTUBdjYnb4s/view?usp=sharing}{\texttt{WalkSense demo video (Google Drive)}}
 
 % ======================= Required sections (do NOT rename) =======================
 
 \section{Introduction \& Problem Recap}
 
-CityU's academic buildings join many wings, floors and corridors, and newcomers such as freshmen, exchange students and visitors often struggle to find a particular classroom, toilet, exit or lecture theatre. GPS is unreliable indoors and cannot tell floors apart, and CityU publishes no indoor floor plan. In Phase~1 we proposed \emph{WalkSense}: the user types where they want to go, and the phone works out where they are and how to get there using only sensors that every smartphone already has. It uses no camera, no beacons and no new infrastructure.
+CityU's academic buildings join many wings, floors and corridors, and newcomers such as freshmen, exchange students and visitors often struggle to find a classroom, toilet or exit. GPS is unreliable indoors and cannot tell floors apart, and CityU publishes no indoor floor plan. In Phase~1 we proposed \emph{WalkSense}: the user types where they want to go, and the phone works out where they are and how to get there using only its built-in sensors, with no camera, beacons or new infrastructure.
 
 WalkSense combines three AI tasks: (i)~\emph{request understanding}, which maps free text such as ``nearest toilet'' to one of our place IDs; (ii)~\emph{route planning} on a corridor graph; and (iii)~\emph{positioning}, which classifies the place where the user is standing from magnetometer, barometer and Wi-Fi readings. We limited the scope to floors 5 and 4 of the AC1 building, with 26 places.
 
-We implemented a map-first web app backed by a laptop server that reads the phone's sensors. When training and test data come from different sessions, our fused $k$-nearest-neighbour (kNN) model names the correct place 50.4\% of the time (chance 3.8\%), and 70.6\% on the demo phone. The barometer gives the floor, A* routing is exact, and an LLM maps 124 of 128 test requests correctly. Our key finding is about evaluation: the same classifier scores 99.1\% on random splits, and our first ``94\%'' pilot was entirely data leakage.
+We implemented a map-first web app backed by a laptop server that reads the phone's sensors. Tested on sessions it never saw, our fused $k$-nearest-neighbour (kNN) model names the correct place 50.4\% of the time (chance 3.8\%); the barometer gives the floor, A* routing is exact, and an LLM understands 124 of 128 requests. Our key finding is about evaluation: random splits inflate the same model to 99.1\%, and our first ``94\%'' pilot was entirely data leakage.
 
 \section{Data Collection \& Methodology}
 
-\paragraph{Collection.} All four members collected data in AC1 between 14 and 27 November 2026 using their own phones (Table~\ref{tab:data}). We recorded the magnetometer, accelerometer, gyroscope and barometer with phyphox~\cite{phyphox}, and Wi-Fi on the Android phones with WiGLE~\cite{wigle}. One session is one loop through both floors. At each place we stood still for about 60\,s (a \emph{stop}), and each corridor between two places was recorded separately (a \emph{walk}). The early sessions taught us collection rules the hard way, and we wrote them into a checklist. Every phone records its own stops and walks, every stop is a new recording, and the phone is held flat with its top edge facing the door. We needed the first rule because two different iPhones agreed only at $r=0.20$ at the same stops. The headline evaluation set has 379 stop recordings of 26 places from five handsets: two iPhones and three Samsungs.
+\paragraph{Collection.} All four of us collected data in AC1 between 14 and 27 November 2026 with our own phones (Table~\ref{tab:data}), recording the magnetometer, accelerometer, gyroscope and barometer with the Phyphox app~\cite{phyphox} and Wi-Fi on the Android phones with the WiGLE app~\cite{wigle}. A session is one loop through both floors in alternating recordings: about 60\,s standing still at each place (a \emph{stop}), then a new recording while walking to the next stop (a \emph{walk}). Early sessions had errors: on 17 and 23 November stops were recorded with ip16 and walks with ip18, and the field strengths the two phones measured at the same 31 places were almost uncorrelated (correlation $r=0.20$; 0 = no agreement, 1 = perfect). We therefore revised the protocol into a checklist: (1)~each phone records its own stops and walks, (2)~every stop is a new recording, and (3)~the phone is held flat with its top edge facing the door. The headline set has 379 stop recordings of 26 places from five phones.
 
-\paragraph{Labelling and cleaning.} Labels come from the name each collector gave the recording and are never inferred from timing. When we tried to infer three labels from timestamps, all three were wrong. We mapped the collectors' names, written in three languages and with typos, to canonical place IDs. Duplicate exports were removed only after SHA-256 hashes showed they were byte-identical. We excluded one phone-session from the headline numbers. A Samsung A56 magnetometer read a median 110.9\,$\mu$T for one whole night, against 40--45\,$\mu$T on other days. This is a hard-iron offset, and we found it from the data without using labels. The recordings stay in the repository.
+\paragraph{Labelling and cleaning.} Before training, we turned the raw exports into a clean dataset in which every recording has a trusted place, floor and phone. Raw recordings are not edited: they are checked with SHA-256 checksums, and each step writes a new copy. (i)~\emph{Bad and duplicate data:} readings outside a recording's time range and pause/resume duplicates are quarantined, and duplicate exports are removed only when their checksums match. (ii)~\emph{Labels:} recordings from different phones are grouped into one stop by timestamp and mapped to 26 place IDs, as the collectors' names mixed three languages and typos. Labels come mainly from the collectors' names and route lists (three labels guessed from timing were all wrong; some 17 November places still rest on route order), and the 23 November labels were corrected from the collector's route list (6 of 42 changed). (iii)~\emph{Wi-Fi:} cell-tower rows are dropped and each access point is assigned to the nearest stop. (iv)~\emph{Sensor health:} the s24 barometer is not used, and one night of a56 recordings is excluded because its magnetometer read 110.9\,$\mu$T against 40--45\,$\mu$T on other days, a hard-iron offset found without labels.
 
-\paragraph{Positioning method.} We treat positioning as a 26-class classification problem and use kNN~\cite{coverhart} on 2\,s windows. kNN is a simple, interpretable fingerprinting method in the tradition of Wi-Fi~\cite{radar} and geomagnetic~\cite{chung,haverinen} localisation. The features are field strength $|B|$, the field vector $B_{xyz}$, tilt-compensated vertical and horizontal field, Wi-Fi signal strength, and the barometric floor. The fused model learns one weight per feature group. The deployed weights are 0.4 for $B_{xyz}$, 0.1 for tilt and 0.5 for the floor, with $k=25$; $|B|$ and Wi-Fi received zero weight. Our baselines are each feature group alone, equal weights, and chance ($1/26=3.8\%$). We also tried a hidden Markov model (HMM) tracker~\cite{rabiner} that moves a belief along the corridor graph.
+\paragraph{How the kNN works.} Positioning is a 26-class classification problem, solved with $k$-nearest neighbours (kNN)~\cite{coverhart}, a simple fingerprinting method from Wi-Fi~\cite{radar} and geomagnetic~\cite{chung,haverinen} localisation. Each stop recording is cut into 5\,s windows described by five feature groups: field strength $|B|$, field vector $B_{xyz}$, tilt (the field split into vertical and horizontal parts using gravity from the accelerometer), the stop's Wi-Fi signal strengths, and the barometric floor. \emph{Training} fits no equations: it stores the labelled training windows and fixes the feature scaling from training data only. \emph{Predicting} compares a new window with every stored one. Each group $g$ gives a distance $d_g$ (mean squared difference of standardised features, scaled so groups are comparable), combined as $D=\sum_g w_g d_g$ with weights $w_g\ge 0$ that add up to 1. The $k$ nearest training windows vote for their place with weight $1/D$; the votes of all windows of a recording are summed and the top place is the answer. The five weights and $k$ are the only parameters. Baselines are each group alone, equal weights and chance ($1/26=3.8\%$).
 
-\paragraph{Floor, requests and routing.} On floor 4 the pressure is about 0.4--0.9\,hPa higher than on floor 5. During one long break, however, the weather moved the pressure by 0.833\,hPa on a single floor, so a fixed threshold is fragile~\cite{muralidharan}. We therefore detect floor \emph{changes} as jumps between consecutive readings, which we call step tracking. Rule~(d) falls back to a magnetic vote when the barometer stops logging. Requests are matched by keyword rules, by sentence embeddings~\cite{sbert}, or by an LLM that may only answer with one of our place IDs. Routes are planned with A*~\cite{astar}, which we checked against Dijkstra's algorithm~\cite{dijkstra}.
+\paragraph{Floor, requests and routing.} Floor 4 reads about 0.4--0.9\,hPa higher than floor 5, but weather moved the pressure by 0.833\,hPa on one floor during a long break, so a fixed threshold is fragile~\cite{muralidharan}. We instead detect floor \emph{changes} as jumps between consecutive readings (step tracking). Among fallback rules fixed before scoring we kept rule~(d): pressure steps first, and only when pressure is missing or after a long pause a vote of the magnetic model, since every place belongs to one floor. Requests are matched by keywords, sentence embeddings~\cite{sbert} or an LLM; routes use A*~\cite{astar}, checked against Dijkstra~\cite{dijkstra}.
 
-\paragraph{Evaluation design.} Neighbouring windows from one recording are almost identical, so random train/test splits leak~\cite{leakage}. Our honest protocol is \emph{leave one session out} (LOSO), in which every recording from one collection session is held out in turn. To make the leakage visible, we also report three other splits: grouped by stop; by recording, which is partly leaky because other phones at the same stop share the Wi-Fi log and floor; and by random window. Floor rules, the request-matching dev/test split and the list of hardest places were fixed before we saw test results. \textbf{Privacy:} the system uses no camera and collects no personal data. Wi-Fi logs contain only access-point identifiers, only team members were recorded, and only the typed request is sent to the LLM.
+\paragraph{Evaluation design.} The test must show whether the model recognises a place on a new day. Neighbouring windows of one recording are near-copies, so a random split tests on almost-seen data and inflates the score (data leakage~\cite{leakage}). We therefore use \emph{nested cross-validation} with whole sessions as the unit. The \emph{outer loop} is leave one session out (LOSO): each of the 8 sessions is the test set once (8 folds). Inside each fold, an \emph{inner loop} on the 7 training sessions only, again leaving one session out at a time, tries 150 weight combinations (a 0.25 grid, then a 0.1 grid around the best) with $k\in\{1,3,5,9,15,25\}$ and keeps the best. That setting is then run once on the held-out session, which therefore never influences the parameters. The metric is top-1 accuracy (correct / all recordings) with a 95\% confidence interval. To show the effect of leakage, we repeat this with three weaker outer splits: by stop, by recording (partly leaky, as phones at one stop share the Wi-Fi log and floor) and by random window. Floor rules and the request test split were fixed before any test result.
+
+\paragraph{Privacy and safety.} The system uses no camera and collects no personal data. Wi-Fi logs contain only access-point identifiers, only our own team was recorded, and only the typed request is sent to the LLM.
 
 \begin{table}[t]
   \centering
-  \caption{Collection sessions in AC1 (floors 5 and 4). ip16 = iPhone17,4, ip18 = iPhone19,2, S24 = SM-S9280, A55 = SM-A556E, A56 = SM-A566B. Recordings are counted over all phones in the session.}
+  \caption{Collection sessions in AC1 (floors 5 and 4). ip16 = iPhone 16 Pro, ip18 = iPhone 18 Pro, s24 = Samsung S24 Ultra, a55 = Samsung A55, a56 = Samsung A56. Recordings counted over all phones.}
   \label{tab:data}
   \small
   \begin{tabular}{llrl}
@@ -82,14 +90,12 @@ We implemented a map-first web app backed by a laptop server that reads the phon
     Session & Handsets & Recordings & Note \\
     \midrule
     23 Nov        & ip16                    & 42 stops + 37 walks & first two-floor loop, gyroscope added \\
-    24 Nov s1     & ip18, S24, A55, A56      & 220 & 27 stops + 28 walks per phone \\
-    24 Nov s2     & ip16, S24                & 108 & 26 stops + 28 walks per phone \\
-    25 Nov        & ip18, A55, A56           & 161 & 26 stops + 28 walks; Wi-Fi at 26/26 stops \\
-    25 Nov night  & ip18, A56, ip16          & 169 & A56 takes excluded (magnetometer offset) \\
+    24 Nov s1     & ip18, s24, a55, a56      & 220 & 27 stops + 28 walks per phone \\
+    24 Nov s2     & ip16, s24                & 108 & 26 stops + 28 walks per phone \\
+    25 Nov        & ip18, a55, a56           & 161 & 26 stops + 28 walks; Wi-Fi at 26/26 stops \\
+    25 Nov night  & ip18, a56, ip16          & 169 & a56 takes excluded (magnetometer offset) \\
     26 Nov        & ip16                     & 52  & 25 stops + 27 walks \\
     27 Nov        & ip18                     & 11 stops & held-out test of the demo phone \\
-    \midrule
-    \multicolumn{4}{l}{Headline evaluation set: 379 stop recordings, 26 places, 5 handsets (1092 pieces of 20\,s).} \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -100,10 +106,10 @@ We implemented a map-first web app backed by a laptop server that reads the phon
 \begin{figure}[t]
   \centering
   \begin{tikzpicture}[
-      box/.style={draw, rounded corners=2pt, align=center, font=\footnotesize, minimum height=0.95cm, text width=2.35cm, fill=#1},
+      box/.style={draw, rounded corners=2pt, align=center, font=\footnotesize, minimum height=0.8cm, text width=2.35cm, fill=#1},
       box/.default=white, ar/.style={-{Latex[length=2mm]}, thick}]
-    \node[box=blue!8] (phone) {Phone (phyphox)\\mag, accel, gyro,\\barometer};
-    \node[box=blue!8, below=0.35cm of phone] (text) {Typed request\\``nearest toilet''};
+    \node[box=blue!8] (phone) {Phone (Phyphox)\\mag, accel, gyro,\\barometer};
+    \node[box=blue!8, below=0.25cm of phone] (text) {Typed request\\``nearest toilet''};
     \node[box=green!8, right=0.55cm of phone] (pos) {Positioning\\fused kNN\\+ floor rule (d)};
     \node[box=green!8, right=0.55cm of text] (req) {Request matching\\LLM $\rightarrow$ place ID\\(offline: keyword, fuzzy)};
     \node[box=green!8, right=0.55cm of pos, yshift=-0.65cm] (route) {Routing\\A* on corridor\\graph (26 places)};
@@ -118,13 +124,37 @@ We implemented a map-first web app backed by a laptop server that reads the phon
   \label{fig:workflow}
 \end{figure}
 
-Figure~\ref{fig:workflow} shows the pipeline. The phone only records, and all inference runs on a Python server on a laptop using scikit-learn~\cite{sklearn}. The server either receives an uploaded phyphox recording or polls phyphox's remote-access interface while the user walks. It then cuts the stream into still periods and 2\,s windows.
+Figure~\ref{fig:workflow} shows the pipeline. The phone only records, and all inference runs on a Python server on a laptop using scikit-learn~\cite{sklearn}. The server receives an uploaded Phyphox recording or polls Phyphox's remote access while the user walks. As the course policy allows, we wrote the code (data cleaning, training, evaluation and the app) by vibe coding with Claude Code~\cite{claudecode}, directing, reviewing and testing its output; every reported number is regenerated from output files.
 
-\paragraph{Positioning.} We train one fused kNN per phone model, because magnetometers differ between handsets. For the demo iPhone, training on the other iPhone's data alone gave 57/85 against 65/85 for its own data, and pooling the two gave no clear gain. A place is highlighted only when the model is confident. A ``not sure'' guard fires when the measured field is more than 22.9\,$\mu$T from every training window, which is the 99th percentile of held-out distances. The guard catches cases such as a phone lying on a laptop. The floor comes from rule~(d).
+\paragraph{Positioning: evaluated model vs.\ app model.} We built two versions of the kNN (Table~\ref{tab:models}). The \emph{all-phone model} measures how well WalkSense works on any of our phones and gives the headline result; its final setting is in Table~\ref{tab:models} ($|B|$ and Wi-Fi got zero weight; across the 8 outer folds $w_{xyz}$ ranged 0.3--0.7, $w_\text{floor}$ 0.2--0.5, and $k=25$ in 7). The \emph{app model} runs on the demo phone: trained on ip18 only, with 2\,s windows so the answer updates while the user stands, and with the barometer choosing one model per floor. A place is shown only when the model is confident, and a ``not sure'' guard fires when the field is more than 22.9\,$\mu$T from every training window (the 99th percentile of held-out distances), e.g.\ when the phone lies on a laptop.
 
-\paragraph{Map and routing.} We traced a metric floor plan of both floors over the Google indoor map. It matches Google's pins with a 0.75\,m RMS error. On top of it we built a corridor graph in which the lifts, stairs and escalators are separate connectors. A \emph{Disabled} mode restricts routes to lifts and disabled toilets, and toilet and exit requests default to the nearest one by route.
+\begin{table}[t]
+  \centering
+  \caption{The two kNN versions. Both are scored by leave one session out.}
+  \label{tab:models}
+  \small
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{lll}
+    \toprule
+     & All-phone model (evaluation) & ip18-only model (app) \\
+    \midrule
+    Training data & 5 phones, 8 sessions, 379 stops & ip18 only, 4 sessions, 96 stops \\
+    Window & 5\,s & 2\,s (first and last 5\,s of a stop skipped) \\
+    Features & $|B|$, $B_{xyz}$, tilt, Wi-Fi, floor & $B_{xyz}$ only, one model per floor \\
+    Parameters & weights + $k$ chosen by inner LOSO (final: $B_{xyz}$ 0.4, tilt 0.1, floor 0.5; $k=25$) & fixed: $k=5$, distance-weighted votes \\
+    Floor & a feature (weight 0.5) & barometer rule (d) chooses the floor's model \\
+    Accuracy (top-1) & 191/379 = 50.4\% (ip18 recordings: 60/85 = 70.6\%) & 69/96 = 71.9\% (top-3: 80/96), true floor given \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+% Sources: day3/out/fused_knn.json (folds, deployable_model), v3/upload/out/eval.json (iPhone19,2 xyz, 4 folds),
+% v3/upload/walksense.py (WINDOW_S 2, TRIM_S 5, PlaceModel per floor), cross-day/crossday.py make_model (k=5, distance).
 
-\paragraph{Request matching and interface.} When an API key is available, the server asks Gemini~\cite{gemini} for both the start and the destination (for example, ``I'm in Y5-202, find me the nearest exit''). Offline, it falls back to keyword and fuzzy matching. All 26 places fit in the prompt, so no retrieval step (RAG) is needed. The page is map-first like Google Maps, with a search bar on top, the floor plan across the full width and a small route card. ``From'' defaults to the live position. One build script regenerates every reported number from output files, and the kNN reruns are deterministic because each call seeds its own random generator.
+\paragraph{Accelerometer: standing, walking and the walking dot.} In the app, the accelerometer tells standing from walking: if the acceleration varies by less than 0.4\,m/s$^2$ over the last second, the user is standing (true for 98.6\% of stop seconds and no walk seconds), and only then is a place guessed (after 1\,s still, confirmed after 3\,s). While walking, it counts steps and, with the magnetometer, gives the walking direction. From the last named stop, a ``walking dot'' takes the best-matching corridor and moves along it by the steps walked (dead reckoning), predicting where the user is before they stop; given the true start, the dot chose the right first corridor in all 28 walks of another session.
+
+\paragraph{Map and routing.} We took screenshots of both floors from the Google indoor map and traced the corridors, our stop locations and the routes on top of them by hand; scaled to metres, the plan matches Google's place pins within 0.75\,m (root-mean-square error). The corridor graph treats lifts, stairs and escalators as separate connectors, a \emph{Disabled} mode uses only lifts and disabled toilets, and toilets and exits default to the nearest by route.
+
+\paragraph{Request matching (LLM) and interface.} The LLM only understands what the user typed; it never plans the route. The server sends Gemini~\cite{gemini} the text (e.g.\ ``Where is the nearest male toilet?'') with our list of 26 places, and Gemini must reply with the destination's ID from that list (and the start's, if named) or ``NONE''. Any other reply is rejected, so it cannot invent a place, and as all 26 places fit in the prompt no retrieval (RAG) is needed. Without a key or internet, the app falls back to offline keyword and fuzzy matching.
 
 \section{Results \& Evaluation}
 
@@ -133,6 +163,7 @@ Figure~\ref{fig:workflow} shows the pipeline. The phone only records, and all in
   \caption{Place accuracy of kNN positioning (26 places, chance 3.8\%). \emph{Honest} = leave one session out over 379 stop recordings, with the 95\% CI in brackets. The right-hand columns use the same classifier with leaky splits and only show the effect of leakage.}
   \label{tab:main-results}
   \small
+  \resizebox{\linewidth}{!}{%
   \begin{tabular}{lccc}
     \toprule
     Features & Honest (LOSO) $\uparrow$ & By recording (partly leaky) & Random windows (leaky) \\
@@ -148,42 +179,44 @@ Figure~\ref{fig:workflow} shows the pipeline. The phone only records, and all in
     Fused, demo phone ip18 only & 60/85 = 70.6\% & -- & -- \\
     Fused, 20\,s pieces (split20) & 527/1092 = 48.3\% & 601/1092 = 55.0\% & -- \\
     \bottomrule
-  \end{tabular}
+  \end{tabular}}
 \end{table}
 % Sources: phase2/new/results-pack/out/positioning_table.md and numbers.md
 % (fused.take.*, fused.split20.*), PROCESS-LOG 91.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.66\linewidth]{fig/honest_vs_leaky.png}
+  \includegraphics[width=0.52\linewidth]{fig/honest_vs_leaky.png}
   \caption{The same fused kNN scored with four different splits. Random windows give 99.1\%, while holding out whole sessions gives 50.4\% (error bars show the 95\% CI).}
   \label{fig:leaky}
 \end{figure}
 
-\paragraph{Positioning.} Table~\ref{tab:main-results} and Figure~\ref{fig:leaky} summarise the results. Under LOSO the fused kNN reaches 191/379 = 50.4\% (95\% CI 45--55\%), about 13 times chance. The magnetic field vector carries most of the signal at 43.3\% alone. Field strength (9.8\%), Wi-Fi (10.6\%) and the floor alone (7.9\%) are weak. Learned weights add 25 correct recordings over equal weights. The leaky columns carry our main lesson: random windows give 99.1\% because neighbouring windows of one recording are near-copies, and Wi-Fi jumps from 10.6\% to 31.4\% under the by-recording split because phones at the same stop share one Wi-Fi log, a leak we had not anticipated. Wi-Fi is weak honestly because WiGLE logs an access point only when it is new or stronger, so a log covering a stop is not a fingerprint of repeated scans.
+\paragraph{Positioning.} Table~\ref{tab:main-results} and Figure~\ref{fig:leaky} summarise the results. Under LOSO the fused kNN reaches 191/379 = 50.4\% (95\% CI 45--55\%), about 13 times chance ($50.4\% \div 3.8\%$; chance $=1/26=3.8\%$, guessing one of 26 places at random). The field vector carries most of the signal (43.3\% alone); field strength (9.8\%), Wi-Fi (10.6\%) and the floor alone (7.9\%) are weak, and learned weights add 25 correct recordings over equal weights. The leaky columns carry our main lesson: random windows give 99.1\% because neighbouring windows are near-copies, and Wi-Fi jumps to 31.4\% under the by-recording split because phones at one stop share a Wi-Fi log. Honestly, Wi-Fi is weak because WiGLE logs an access point only when it is new or stronger, so its log is not a fingerprint of repeated scans.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.56\linewidth]{fig/phone_place.png}
+  \includegraphics[width=0.42\linewidth]{fig/phone_place.png}
   \caption{Correct/total recordings per place and handset (fused kNN, leave one session out).}
   \label{fig:phoneplace}
 \end{figure}
 
-\paragraph{Phones and places.} Figure~\ref{fig:phoneplace} breaks the result down by phone and place. The demo iPhone (ip18) scores 60/85, the A56 30/53, the second iPhone 63/122, the A55 21/53 and the S24 17/66, so the individual handset matters more than the brand. Open, distinctive places are easy, such as the canteen (15/18) and the 4F entrance (12/13). The lift/stairs landing (3/17) and lecture theatre LT1A (4/12) are hard, and most errors go to physically neighbouring places. The kNN put 8.2\% of windows on the wrong floor, which is why the app takes the floor from the barometer.
+\paragraph{Phones and places.} By phone (Figure~\ref{fig:phoneplace}), ip18 scores 60/85, a56 30/53, ip16 63/122, a55 21/53 and s24 17/66. Distinctive places are easy, such as the canteen (15/18) and the 4F entrance (12/13); the lift/stairs landing (3/17) and LT1A (4/12) are hard, and only 41 of the 188 errors are a directly neighbouring place. The kNN put 8.2\% of windows on the wrong floor, so the app takes the floor from the barometer.
+
+\paragraph{Why only about 50\%?} We cannot isolate one cause, but phone differences are a likely one. Field strengths from ip16 stops and ip18 walks at the same places correlated only at $r=0.20$, one night of a56 data carried a large offset, and handset and day explain about 83\% of the spread in $|B|$ (the place only 14\%). ip18 scores 70.6\% in the all-phone model. The ip18-only app model scores 69/96 = 71.9\% (Table~\ref{tab:models}), but it uses other sessions and is given the true floor (chance 7.7\%), so the two are not a like-for-like gain. In our controlled test on the same 85 ip18 stops, training on ip16 only gave 57, ip18 only 65 and both 67: phone match matters, and extra data did not clearly help.
 
 \begin{table}[t]
   \centering
   \caption{Floor detection, request matching and routing.}
   \label{tab:other}
   \small
+  \resizebox{\linewidth}{!}{%
   \begin{tabular}{llc}
     \toprule
     Component & Test & Result \\
     \midrule
-    Floor, barometer step tracking & iPhone, 7 sessions & 23/23 to 42/42; worst 23/27, 29/32 \\
+    Floor, barometer step tracking & ip16 and ip18, 7 sessions & 23/23 to 42/42; worst 23/27, 29/32 \\
     Floor, fixed pressure threshold & same sessions & 9/23 to 25/25 \\
-    Floor, rule (d) & 25 Nov night, pressure dropout & 30/32 (earlier app: 20/32) \\
-    Floor, held-out 27 Nov (ip18) & 11 new stops & 11/11 \\
+    Floor, rule (d) & ip18, 25 Nov night, pressure dropout & 30/32 (earlier app: 20/32) \\
     \midrule
     Request matching: keyword rules & 62 held-out queries & 44/62 \\
     Request matching: sentence embeddings & 62 held-out queries & 44/62 \\
@@ -195,41 +228,38 @@ Figure~\ref{fig:workflow} shows the pipeline. The phone only records, and all in
     Routing by an LLM, place list only & invented hops & 59 of 93 \\
     Routing by an LLM, corridor list given & invented hops & 0 of 203 \\
     \bottomrule
-  \end{tabular}
+  \end{tabular}}
 \end{table}
 % Sources: numbers.md d3.floor.* ; PROCESS-LOG 53, 55, 59, 64, 74, 75, 95;
 % table_request_matching.csv ("LLM (cached Claude answers)").
 
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=0.42\linewidth]{fig/floor_timeline.png}
-  \caption{Barometer pressure at each stop, per session. Blue = floor 5, orange = floor 4, grey = S24 (unreliable), red rings = wrong floor.}
-  \label{fig:floor}
-\end{figure}
+\paragraph{Floor.} On ip16 and ip18, step tracking was perfect in five of seven sessions and scored 23/27 (weather drift over a long break) and 29/32 in the others, against 9/23 to 25/25 for a fixed threshold (Table~\ref{tab:other}). The s24 barometer was unusable, jumping up to 5.08\,hPa on one floor. When the ip18 stopped logging pressure one night, rule~(d) recovered 30/32 floors where the earlier app got 20/32.
 
-\paragraph{Floor.} On iPhones, step tracking was perfect in five of seven sessions and scored 23/27 and 29/32 in the other two. A fixed threshold scored between 9/23 and 25/25 (Table~\ref{tab:other}, Figure~\ref{fig:floor}). The 23/27 session suffered weather drift across a long break. The Samsung S24 barometer was unusable, with jumps of up to 5.08\,hPa on a single floor. One night the iPhone stopped logging pressure partway through, and rule~(d) recovered 30/32 floors where the earlier app got 20/32.
+\paragraph{Requests and routing.} On 62 held-out queries an LLM answered 60 correctly, against 44 for keyword rules and for embeddings; the keyword$\rightarrow$fuzzy$\rightarrow$LLM hybrid reached 56, all misses being wrong local matches. Gemini answered 124 of all 128 queries with our first prompt. A* matched Dijkstra on all 650 place pairs, while an LLM planning routes from a place list invented a connection in 59 of 93 hops (none of 203 given the corridors), so WalkSense routes with graph search.
 
-\paragraph{Requests and routing.} On 62 held-out queries an LLM answered 60 correctly, against 44 for both keyword rules and embeddings. The keyword$\rightarrow$fuzzy$\rightarrow$LLM hybrid reached 56, and all its misses were confident but wrong local matches. Gemini answered 124 of all 128 queries correctly with our first prompt; the app's current prompt has not been scored yet. The harder test queries were LLM-drafted and not all were reviewed by the team. A* matched Dijkstra on all 650 place pairs. An LLM planning routes from a place list invented a connection in 59 of 93 hops (none of 203 when given the corridors), so WalkSense routes with graph search.
-
-\paragraph{Failure cases.} On 11 new stops recorded with the demo iPhone on 27 November, the model named only 5 places correctly (9/11 in its top three). Six wrong answers had a confidence of at least 0.87, although the floor was right 11/11. The first live trial on 28 November gave wrong places throughout. A bug froze the tracker after phyphox restarted, and the phone was held differently from training, once lying on a laptop. After the fix, a late-night re-run replayed through the live code found 55 standing periods and tracked the floor 5$\rightarrow$4$\rightarrow$5, but nobody wrote down the true place of each stand, so we do not report it as accuracy.
+\paragraph{Failure cases.} On 11 new ip18 stops from 27 November the model named only 5 places correctly (9/11 in its top three), six wrong answers with confidence $\ge 0.87$, though the floor was right 11/11. The first live trial (28 November) was wrong throughout: a bug froze the tracker after Phyphox restarted, and the phone was held unlike training, once lying on a laptop. After the fix a re-run tracked the floor 5$\rightarrow$4$\rightarrow$5, but without written ground truth we do not report it as accuracy.
 
 \section{Discussion}
 
-\paragraph{Strengths.} WalkSense needs no camera, beacons or building changes, and it works offline except for the optional LLM. It detects the floor reliably on iPhones. We fixed the splits and rules in advance and regenerated every number from output files, so we trust our 50.4\% far more than our first 94\%.
+\paragraph{Strengths.} WalkSense needs no camera, beacons or building changes, works offline except for the optional LLM, and detects the floor reliably on both iPhones. Because splits and rules were fixed in advance, we trust our 50.4\% far more than our first 94\%.
 
-\paragraph{Weaknesses and limitations.} Only about one place in two is correct across sessions, which is not yet enough for unattended navigation. The magnetic fingerprint depends on how the phone is held. We trained with the phone flat and facing the door, and heading-free tilt features reach only 15.6\%. Magnetometers differ between handsets and can carry offsets, so each phone model needs its own model. Our data cover two floors of one building over about one week. We also dropped the user study planned in Phase~1 for lack of time, so we cannot claim a measured benefit for real users.
+\paragraph{Weaknesses and limitations.} One place in two is not yet enough for unattended navigation across phones. The fingerprint needs the phone held flat and facing the door (heading-free tilt features reach only 15.6\%), each phone model needs its own model, and our data cover two floors of one building over one week. We dropped the planned user study from scope, so we cannot claim a measured benefit for real users.
 
-\paragraph{Unique experiences and failed attempts.} Our biggest lesson was the leaky 94\% pilot: its train and test windows shared recordings, and honest tests first gave 18--24\% across days. Other failures shaped the method: labelling each stop as ``the origin of the next walk'' mislabelled 6 of 42 stops; a chat-app export silently lost 73 files; smoothing over time did not help because wrong answers are stable, not jumpy; the first HMM tracker never recovered from one wrong stop; and an apparent gain from 20\,s pieces came, as a control showed, from dropping hard pieces. The tracker is still promising. On one cross-handset replay it named 20/26 places against 15/26 for the snapshot kNN, although its graph was optimistically built from the same walks.
+\paragraph{What can be improved.} \emph{(1) Search with live data:} a retrieval (RAG) step over changing campus information such as timetables would let ``Where is my GE2340 class?'' be answered by checking the current time against the GE2340 schedule, finding the room and routing there. \emph{(2) More phones and data:} phones that disagree are a likely source of error; recording the same places with many more handsets and sessions would let the model learn this spread, so readings of one place from different phones fall closer together, which is exactly when kNN works best, and would allow a larger, more stable $k$. \emph{(3) Denser recordings:} a reading every 50\,cm or so instead of only at stops would give a continuous magnetic profile of each corridor, so live tracking could follow how the field changes along the path and predict positions between stops.
 
-\paragraph{Risks and responsible deployment.} A confident wrong place could send a user the wrong way, so the app shows ``not sure'' instead of guessing. Accessible routes rely on lift times and step-free paths that we have not verified on site, and they must be checked before anyone depends on them. \textbf{Improvements:} more sessions per handset, a quick per-phone calibration, a Wi-Fi logger that saves every scan, tracking along the route instead of single snapshots, and a scored live walk with written ground truth.
+\paragraph{Unique experiences and failed attempts.} Our biggest lesson was the leaky 94\% pilot, whose train and test windows shared recordings. Other failures shaped the method: labelling each stop as ``the origin of the next walk'' mislabelled 6 of 42 stops; a chat-app export silently lost 73 files; smoothing over time did not help, as wrong answers are stable rather than jumpy; and an apparent gain from 20\,s pieces came, as a control showed, from dropping hard pieces. A hidden Markov model tracker~\cite{rabiner} along the corridor graph named 20/26 places against 15/26 for the plain kNN on one replay, though with an optimistic graph.
+
+\paragraph{Risks and responsible deployment.} A confident wrong place could send a user the wrong way, so the app shows ``not sure'' instead of guessing. Accessible routes rely on lift times and step-free paths not yet verified on site. Before deployment we would need a scored live walk and a score for the app's current LLM prompt.
 
 \section{Conclusion}
 
-WalkSense finds a place, a floor and a route inside CityU's AC1 using only ordinary phone sensors and three AI components: kNN fingerprinting for position, A* for routing and an LLM for requests. Evaluated honestly across sessions, it identifies the correct one of 26 places 50.4\% of the time (chance 3.8\%) and 70.6\% on the demo phone. The barometer gives the floor, routing is exact, and the LLM understands 124 of 128 requests. Our key findings are that random splits inflate accuracy to 99.1\%, and that WiGLE Wi-Fi logs are not usable fingerprints. The main limitation is that magnetic fingerprints drift across sessions, handsets and ways of holding the phone, and no live walk has yet been scored. The most promising next step is to track the user along the route, using more sessions per handset.
+WalkSense finds a place, a floor and a route inside CityU's AC1 using only ordinary phone sensors and three AI components: kNN fingerprinting for position, A* for routing and an LLM for requests. Evaluated honestly across sessions, it identifies the correct one of 26 places 50.4\% of the time (chance 3.8\%) and 70.6\% on the demo phone. The barometer gives the floor, routing is exact, and the LLM understands 124 of 128 requests. Our key findings are that random splits inflate accuracy to 99.1\%, and that WiGLE Wi-Fi logs are not usable fingerprints. The main limitation is that magnetic fingerprints differ across sessions and handsets, and no live walk has yet been scored; the most promising next steps are more phones and denser recordings along each route.
 
 % ======================= References (included in page limit) =======================
+\begin{multicols}{2}
 \begin{thebibliography}{99}
 \footnotesize
+\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
 \bibitem{radar}
 P.~Bahl and V.~N. Padmanabhan, ``RADAR: An in-building RF-based user location and tracking system,'' in \emph{Proc. IEEE INFOCOM}, 2000, pp.~775--784.
 
@@ -269,8 +299,12 @@ F.~Pedregosa \emph{et al.}, ``Scikit-learn: Machine learning in Python,'' \emph{
 \bibitem{phyphox}
 S.~Staacks, S.~H\"utz, H.~Heinke, and C.~Stampfer, ``Advanced tools for smartphone-based experiments: phyphox,'' \emph{Physics Education}, vol.~53, no.~4, 045009, 2018.
 
+\bibitem{claudecode}
+Anthropic, ``Claude Code,'' \url{https://claude.com/claude-code}, accessed Nov.~2026.
+
 \bibitem{wigle}
 WiGLE: Wireless Network Mapping, \url{https://wigle.net}, accessed Nov.~2026.
 \end{thebibliography}
+\end{multicols}
 
 \end{document}
