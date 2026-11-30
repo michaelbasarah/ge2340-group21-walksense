@@ -118,6 +118,7 @@ Contents:
 107. 30 Nov: demo video, two live trips with the person, the app and phyphox in one frame
 108. 30 Nov: demo video, second cut: Trip 1 ends at Exit 5, same redrawn sensor panel in both trips
 109. 30 Nov: the app of entry 106 becomes phase2/v4/upload (branch feat/v4-ui)
+110. 30 Nov: demo video pushed
 - Lessons learned
 - Open questions / next steps
 - See also `PROJECT-STORY.md` (repo root): the whole project as a readable narrative, with links to these entries
@@ -1957,6 +1958,7 @@ Contents:
 - **Links:** `phase2/video recording for showing it works/edit/make_video.py`; entry 107. Not committed yet.
 
 ## 109. 30 Nov: the app of entry 106 becomes phase2/v4/upload (branch feat/v4-ui)
+110. 30 Nov: demo video pushed
 
 - **What we tried:** the user asked to push everything and to push the app as a new version.
 - **Why:** entry 106 was built on 081b989 inside `phase2/v3/upload`, while `feat/v3-ui` has newer v3 work (entries 103, 105). Pushing it over v3 would have removed that.
@@ -1965,6 +1967,15 @@ Contents:
 - **Outcome:** pushed as a branch; `main` not touched. The demo-video entries written as 102 and 103 in another session are 107 and 108 here, because those numbers were taken.
 - **What changed because of it:** `phase2/v4/upload`, `.gitignore` (v4 recordings and uploads stay local), `edit/make_video.py` and the replay video. Clips that show people, and files over GitHub's 100 MB limit, are not pushed (public repo).
 - **Links:** `phase2/v4/upload/`; entries 103, 105 to 108.
+
+## 110. 30 Nov: demo video pushed
+
+- **What we tried:** put `walksense_demo.mp4` (entry 108) on `feat/v4-ui`.
+- **Why:** entry 109 left it out because the repo is public and it shows a person; the user was asked and said yes.
+- **How / Result:** committed unchanged, 49,985,454 bytes (file size).
+- **Outcome:** done. The raw clips are still not in the repo.
+- **What changed because of it:** the demo can be watched from the repo.
+- **Links:** `phase2/video recording for showing it works/edit/walksense_demo.mp4`; entries 107 to 109.
 
 ## Lessons learned
 
