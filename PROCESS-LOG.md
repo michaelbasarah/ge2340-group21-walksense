@@ -119,6 +119,7 @@ Contents:
 108. 30 Nov: demo video, second cut: Trip 1 ends at Exit 5, same redrawn sensor panel in both trips
 109. 30 Nov: the app of entry 106 becomes phase2/v4/upload (branch feat/v4-ui)
 110. 30 Nov: demo video pushed
+111. 30 Nov: the escalator lock depended on poll timing (fixed); search added to the replay video
 - Lessons learned
 - Open questions / next steps
 - See also `PROJECT-STORY.md` (repo root): the whole project as a readable narrative, with links to these entries
@@ -1958,7 +1959,6 @@ Contents:
 - **Links:** `phase2/video recording for showing it works/edit/make_video.py`; entry 107. Not committed yet.
 
 ## 109. 30 Nov: the app of entry 106 becomes phase2/v4/upload (branch feat/v4-ui)
-110. 30 Nov: demo video pushed
 
 - **What we tried:** the user asked to push everything and to push the app as a new version.
 - **Why:** entry 106 was built on 081b989 inside `phase2/v3/upload`, while `feat/v3-ui` has newer v3 work (entries 103, 105). Pushing it over v3 would have removed that.
@@ -1977,8 +1977,24 @@ Contents:
 - **What changed because of it:** the demo can be watched from the repo.
 - **Links:** `phase2/video recording for showing it works/edit/walksense_demo.mp4`; entries 107 to 109.
 
+## 111. 30 Nov: the escalator lock depended on poll timing (fixed); search added to the replay video
+
+- **What we tried:** the user asked to put the search part of the real 11:50 screen recording in front of the escalator replay.
+- **Why:** the replay started without a search.
+- **How:** real screen recording (typing "where is centeen", route drawn), cut at phone time 15.0 s to a new replay in v4 at the same phone time, with the same query run in the app. Both parts are labelled on screen (real walk / replay, not live).
+- **Result:**
+  - **Bug found while recording:** the lock of entry 106 worked in 21 of 40 poll timings of the same recording. In the others the walking dot had already passed the escalator when the stand began, and the point went to LT2B. Entry 106 checked one timing only.
+  - **Fix:** the place the dot just passed counts too, except the place it set off from. 40 of 40, locked between 47.7 and 49.6 s, 5F between 64.4 and 65.6 s (`out/escalator_timing_2026-11-30.txt`). `test_dot_passes_the_escalator` fails without it.
+  - Video: 79.47 s, 1920x1022, the real part 10.4 s.
+- **Tests:** ride 19, live 1, walksense 16 pass; search 23 of 24 (the Gemini key test of entry 106).
+- **Failures on the way:** a file path mangled by the shell; a first join that lost 31 s because some captured frames had another size.
+- **Outcome:** fixed and checked on this one recording only (the only ride recorded with this route). Not walked live.
+- **What changed because of it:** `phase2/v4/upload/live.py`, `test_live_ride.py`, `out/escalator_timing_2026-11-30.txt`; `walksense_escalator_replay.mp4` replaced (the old one is in commit d4cbacb).
+- **Links:** `phase2/v4/upload/`; `phase2/video recording for showing it works/walksense_escalator_replay.mp4`; entries 106, 109.
+
 ## Lessons learned
 
+- **Replay a live rule over many poll timings, not one.** One timing said it worked; 19 of 40 others failed (entry 111).
 - **On an escalator trust the pressure and the route, not the magnetic place model.** It was 100% sure of a wrong place there (entry 106).
 - **Film the person, the app and the phone on the same attempt.** The only Trip 1 person clip is from a different attempt than the app run that reached Exit 5 (entry 108).
 - **Sync videos by events, not by file times.** The camera files were about 9 s off the phone's walk starts; matching camera motion to the accelerometer fixed it (entry 107).

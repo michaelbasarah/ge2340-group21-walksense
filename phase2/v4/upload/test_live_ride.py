@@ -189,6 +189,29 @@ class EscalatorLock(unittest.TestCase):
             self.assertEqual(w.at(29.5)[ 'point']['place'], want, (aim, toward))
             self.assertEqual(w.at(45)['floor'], 5)
 
+    def test_dot_passes_the_escalator(self):
+        """The dot runs a step too far (esca_up -> y4502) before the stand begins; leaving the escalator is not arriving."""
+        for start, node, want in (('lt1b', 'esca_up', 'esca_up'), ('esca_up', 'esca_up', 'lt1b')):
+            w = Walk(UP, moving=((18, 28),), place=lambda t: 'lt2b' if t >= 28 else 'lt1b', floor=4)
+
+            class Dot:
+                def __init__(self, *a): pass
+                def update(self, steps, h): return node, 'y4502', 0.2
+                def xy(self, pos): return None
+
+            def update(tr, u=w.tr.update):
+                tr.aim = 'esca_up' if tr.session.floor == 4 else None
+                if tr.anchor and tr.walk_since is None:
+                    tr.anchor = (4, start)
+                return u()
+            w.tr.update = lambda: update(w.tr)
+            real, live.route.Dot = live.route.Dot, Dot
+            try:
+                w.run()
+            finally:
+                live.route.Dot = real
+            self.assertEqual(w.at(29.5)['point']['place'], want, start)
+
     def test_ride_takes_the_point_to_its_escalator(self):
         for p, floor, place, away in ((UP, 4, 'esca_up', 5), (DOWN, 5, 'esca_down', 4)):
             w = Walk(p, place=lambda t: 'canteen' if floor == 5 else 'lt2b', floor=floor).run()

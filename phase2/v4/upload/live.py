@@ -178,7 +178,8 @@ class LiveTracker:
         self.point_guess = False      # True = arrival guess: nobody has lit a place on the new floor yet
         self.pending = None           # a different place lit while the point sits at a connector: (place, since)
         self.aim = None               # the escalator / lift on this floor that the route on the page uses (entry 106)
-        self.toward = None            # the place the walking dot last headed to or passed
+        self.toward = None            # the place the walking dot last headed to
+        self.passed = None            # the place it passed just before (the dot can run a step too far, entry 111)
         self.before_ride = None       # (point, guess) to go back to if the ride changes no floor
         self.arrival = None           # function(point, new floor) -> place where you arrive, or None (set by server.py)
         self.floor_seq = 0            # counts floor changes: the page refreshes when it moves
@@ -213,7 +214,7 @@ class LiveTracker:
 
     def _clear_ride(self):
         self.ride = self.ride_done = None    # 'up' / 'down' while pressure moves; ride_done = the way that already switched
-        self.before_ride = self.toward = None
+        self.before_ride = self.toward = self.passed = None
         self.lock_until = 0.0                # phone time until which the point stays locked after a ride
         self.settle_until = 0.0              # phone time (pressure) until which the new floor's reference follows the ride
         self.fresh_from = -np.inf            # a stand never starts before this (the last floor change)
@@ -226,7 +227,7 @@ class LiveTracker:
             self.state['stops'] = stops[:-1]
         self.still_since = self.walk_since = self.stop = self.moving_since = self.dot = self.anchor = None
         self.pending, self.ride_done, self.ride, self.lock_until = None, self.ride, None, 0.0
-        self.before_ride = self.toward = self.aim = None
+        self.before_ride = self.toward = self.passed = self.aim = None
         self.fresh_from, self.settle_until = now, now + LOCK_S
         place = self.arrival(old, self.session.floor) if self.arrival and old else None
         self.point, self.point_guess = ((self.session.floor, place) if place else None), bool(place)
@@ -241,13 +242,13 @@ class LiveTracker:
     def _reach(self, now):
         """A stand begins. The route changes floor here and the walking dot was going there: the point locks to the
         escalator now, seconds before the pressure can show a ride (entry 106). Another place has to last LOCK_S."""
-        if self.aim and self.toward == self.aim and self.aim in CONNECTORS[self.session.floor]:
+        if self.aim and self.aim in (self.toward, self.passed) and self.aim in CONNECTORS[self.session.floor]:
             self.point, self.point_guess, self.pending, self.at_point = (self.session.floor, self.aim), False, None, now
 
     def _board(self, way):
         """The pressure shows a ride: the point goes to the escalator that goes this way, unless you stood at the lift."""
         here = ESCALATOR[way]
-        if here[0] != self.session.floor or self.before_ride or (self.point and self.point[1] == 'lift_stairs5')                 or 'lift_stairs5' in (self.toward, self.aim):
+        if here[0] != self.session.floor or self.before_ride or (self.point and self.point[1] == 'lift_stairs5')                 or 'lift_stairs5' in (self.toward, self.passed, self.aim):
             return
         self.before_ride = (self.point, self.point_guess)
         self.point, self.point_guess = here, False
@@ -361,7 +362,7 @@ class LiveTracker:
                 moving = False                                  # one shuffle at a stop: still the same stop
             if moving:
                 if self.stop is not None or self.walk_since is None:
-                    self.walk_since, self.stop, self.first, self.toward = now, None, None, None
+                    self.walk_since, self.stop, self.first, self.toward, self.passed = now, None, None, None, None
                     self.dot = route.Dot(self.graph, *self.anchor) if self.anchor and self.anchor[0] == self.session.floor else None
                 self.still_since = None
                 w = acc[acc[:, 0] >= self.walk_since]
@@ -371,6 +372,7 @@ class LiveTracker:
                     h = route.heading(acc[acc[:, 0] > now - route.HEAD_S], self.data['mag'][self.data['mag'][:, 0] > now - route.HEAD_S])
                     pos = self.dot.update(steps, h)
                     self.toward = pos[1] if pos else None
+                    self.passed = pos[0] if pos and pos[0] != self.anchor[1] else None     # not the place you set off from
                     xy = self.dot.xy(pos) if pos else None
                     if xy:
                         dot = {'x': round(xy[0], 1), 'y': round(xy[1], 1), 'floor': self.dot.floor, 'from': pos[0], 'to': pos[1]}
