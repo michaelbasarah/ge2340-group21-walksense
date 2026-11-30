@@ -120,6 +120,7 @@ Contents:
 109. 30 Nov: the app of entry 106 becomes phase2/v4/upload (branch feat/v4-ui)
 110. 30 Nov: demo video pushed
 111. 30 Nov: the escalator lock depended on poll timing (fixed); search added to the replay video
+112. 30 Nov: Trip 2 of the demo video uses the escalator replay; replay file joined again
 - Lessons learned
 - Open questions / next steps
 - See also `PROJECT-STORY.md` (repo root): the whole project as a readable narrative, with links to these entries
@@ -1991,6 +1992,17 @@ Contents:
 - **Outcome:** fixed and checked on this one recording only (the only ride recorded with this route). Not walked live.
 - **What changed because of it:** `phase2/v4/upload/live.py`, `test_live_ride.py`, `out/escalator_timing_2026-11-30.txt`; `walksense_escalator_replay.mp4` replaced (the old one is in commit d4cbacb).
 - **Links:** `phase2/v4/upload/`; `phase2/video recording for showing it works/walksense_escalator_replay.mp4`; entries 106, 109.
+
+## 112. 30 Nov: Trip 2 of the demo video uses the escalator replay; replay file joined again
+
+- **What we tried:** the user asked to change the app panel of Trip 2 in `walksense_demo.mp4` to the escalator replay, and to push it.
+- **Why:** the old panel showed the app before the escalator lock.
+- **How:** `edit/make_video.py` takes `walksense_escalator_replay.mp4` as the Trip 2 app clip (offset -4.6 s, Trip 2 now starts at phone time 4.6 s). The panel heading, the footer and the labels in the clip say that the app is a replay from phone time 15 s.
+- **Result:** 136.52 s, 49.1 MB. Charts read the expected phone time at six points (12.0, 15.5, 30.0, 51.0, 65.0, 78.0 s). Trip 1 is the same picture as before (SSIM 1.0 over the first 57 s).
+- **Failures on the way:** the first build jumped about 11 s after the cut. The two halves of the replay file of entry 111 had different pixel shape and colour tags, so ffmpeg restarted its filters. The replay was joined again with equal settings. The first labels ran into the title and under the charts.
+- **Limits:** from 15 s the app did not run like this during the walk; it is the later app on the same phone data. The phone time printed in the replay was 0.1 to 1.4 s behind at eight sampled points (about 1 s behind the charts at the end), without growing. Six frames viewed, not the whole video.
+- **What changed because of it:** `edit/make_video.py`, `edit/walksense_demo.mp4`, `walksense_escalator_replay.mp4`.
+- **Links:** entries 107, 108, 111.
 
 ## Lessons learned
 

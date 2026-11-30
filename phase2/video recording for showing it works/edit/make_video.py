@@ -1,7 +1,8 @@
 """Build walksense_demo.mp4: person + app + phyphox in one frame. Run: python make_video.py
 
 Every panel is placed by phone time (the phyphox experiment clock). *_off = clip time - phone time:
- app     from the "phone time" text in the app recording
+ app     from the "phone time" text in the app recording. Trip 2 (entry 112): the real search, then from phone time 15 s the
+         replay of the same phone data in the improved app; the labels in the clip say which is which
  person  from walk starts: camera motion vs accelerometer (Trip 2 agrees at two walk starts; Trip 1 has one)
  sensors redrawn from the saved phyphox recording in both trips
 """
@@ -27,9 +28,11 @@ TRIPS = [
          person_label="Walking (same route, filmed on a later walk)",
          foot="App and sensor data: one walk, aligned by phone time. Person clip: a later walk, aligned at the walk start."),
     dict(name="trip2", title="Trip 2: LT1a (4F) to the canteen (5F)",
-         app="WalkSense - Google Chrome 2026-11-30 11-49-48.mp4", app_off=15.9,
-         person="IMG_7778.MOV", person_off=-20.5, person_len=54.5, zip="20261130-115003.zip", t0=1.1, t1=79.3,
-         person_label="Walking", foot="All panels: one walk, normal speed, aligned by phone time."),
+         app="walksense_escalator_replay.mp4", app_off=-4.6, app_crop="1920:1022:0:0", pill_crop="695:57:1209:959",
+         app_label="WalkSense app: real search, then replay",
+         person="IMG_7778.MOV", person_off=-20.5, person_len=54.5, zip="20261130-115003.zip", t0=4.6, t1=79.3,
+         person_label="Walking",
+         foot="Person and sensors: one walk. App: from phone time 15 s, a replay of this walk's phone data (not live)."),
 ]
 
 
@@ -51,7 +54,7 @@ def background(t):
     d = ImageDraw.Draw(im)
     d.text((40, 18), t["title"], font=font(48, True), fill=FG)
     for (x, y, w, h), label_, right in (
-            (APP, "WalkSense app", True), (PERSON, t["person_label"], False),
+            (APP, t.get("app_label", "WalkSense app"), True), (PERSON, t["person_label"], False),
             (PHY, "Sensor data, replotted from the phyphox recording", False)):
         d.rectangle((x - 2, y - 2, x + w + 1, y + h + 1), outline=(60, 68, 82), width=2)
         d.text((x + w if right else x, y - 48), label_, font=font(32), fill=ACC, anchor="ra" if right else "la")
@@ -122,8 +125,8 @@ def trip(t):
            *still(n + "_pre.png"), *still(n + "_end.png")]
     yl = PERSON[1] + PERSON[3] - 68
     g = [f"[1:v]setpts=PTS-STARTPTS,fps={FPS},tpad=stop_duration={dur}:stop_mode=clone,split[a][b]",
-         f"[a]crop=2432:1296:0:144,scale={APP[2]}:{APP[3]}[app]",
-         f"[b]crop=880:72:1532:1360,scale={PILL[2]}:{PILL[3]}[pill]",
+         f"[a]crop={t.get('app_crop', '2432:1296:0:144')},scale={APP[2]}:{APP[3]}[app]",
+         f"[b]crop={t.get('pill_crop', '880:72:1532:1360')},scale={PILL[2]}:{PILL[3]}[pill]",
          f"[2:v:0]setpts=PTS-STARTPTS,fps={FPS},scale={PERSON[2]}:{PERSON[3]},"  # fps last: tpad needs a known frame rate
          f"tpad=start_duration={ps}:start_mode=clone:stop_duration={dur}:stop_mode=clone[pers]",
          f"[3:v]setpts=PTS-STARTPTS,fps={FPS},tpad=stop_duration={dur}:stop_mode=clone,scale={PHY[2]}:{PHY[3]}[phy]",
