@@ -1992,6 +1992,14 @@ Contents:
 - **What changed because of it:** `phase2/presentation/index.html`, `phase2/presentation/README.md`.
 - **Links:** entries 108, 110, 111.
 
+## 113. 30 Nov: Final report and slide edits committed; feat/v3-ui and feat/v4-ui merged into main
+**What we tried:** Commit the last uncommitted edits to the report (`phase2/report/main.tex`) and the deck (`phase2/presentation/index.html`, `README.md`), then merge `feat/v4-ui` and `feat/v3-ui` into `main` and push, so the GitHub link in the report points to the final code.
+**Why:** The report links to `main`, so main has to hold the submitted versions before the deadline (30 Nov 23:59).
+**How:** The edits were committed on `feat/v3-ui`. `.gitignore` now excludes `phase2/report/authors.tex` (real student IDs/emails, local only), `main.pdf`, `PREVIEW.md` and LaTeX build files; `main.tex` loads `authors.tex` if it exists and prints placeholders if it does not. Then `feat/v3-ui` was merged into the local `merge/final-main` branch (which already merged both UI branches onto `origin/main`), and that branch was pushed to `origin/main`.
+**Result / Outcome:** Success: `main` holds the final report source, the 22-slide deck and the v4 app.
+**What changed because of it:** `main` is the branch to submit from. Private author details are not in the public repo.
+**Links:** this commit; merge commits on `main`.
+
 ## Lessons learned
 
 - **Same-recording splits give fake accuracy.** 94% (pilot) became 78% on later revisits and 18 to 24% on another day, for the same kind of features. Always report the honest split and label the leaky one as leaky.

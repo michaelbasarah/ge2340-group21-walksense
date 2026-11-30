@@ -5,17 +5,17 @@ browser. No build step, no internet needed except Google Fonts (degrades to syst
 
 ## Present
 - **← / →** or **Space** — move between slides · **F** — fullscreen · **H** — show / hide the key help · click the dots to jump.
-- 18 slides, 16:9. Scales to any window size (good for screen-sharing in Zoom).
+- 22 slides, 16:9. Scales to any window size (good for screen-sharing in Zoom).
 
 ## Export the PDF (the slides deliverable must be PDF)
 Open `index.html` in a browser → **Ctrl/⌘-P** → **Save as PDF** → **Landscape**, margins **None**,
 enable **Background graphics**. Print CSS lays out one slide per page, with its own footer and page number.
 
 ## Three live, interactive visualizations (not images)
-- **Slide 7 — kNN playground (live, team-built).** `viz/knn_playground.html` (copy of `phase2/new/day3/out/knn_playground.html`): sliders, real windows, votes. It uses plotly from jsDelivr, so they need internet; "Open full screen" opens them in a new tab. Click outside the frame to get the deck's arrow keys back. Re-copy after a pipeline rerun.
-- **Slide 10 — neighbour graph.** Both floors from our real surveyed coordinates; each place sized/coloured
+- **Slide 10 — kNN playground (live, team-built).** `viz/knn_playground.html` (copy of `phase2/new/day3/out/knn_playground.html`): sliders, real windows, votes. It uses plotly from jsDelivr, so they need internet; "Open full screen" opens them in a new tab. Click outside the frame to get the deck's arrow keys back. Re-copy after a pipeline rerun.
+- **Slide 16 — neighbour graph.** Both floors from our real surveyed coordinates; each place sized/coloured
   by its **real** self-match % (from `fig_knn_neighbour_graph`), written next to it; hover highlights one.
-- **Slide 15 — routing map.** Pick From/To (any of 26 places, either floor); shortest path (Dijkstra) is
+- **Slide 4 — routing map.** Pick From/To (any of 26 places, either floor); shortest path (Dijkstra) is
   drawn over the real corridor graph with distance + lift/escalator used. Same rules as the app (escalators one way); compared with
   `route.plan` on all 650 pairs in `route_check_2026-11-30.txt`.
 
@@ -43,7 +43,7 @@ Rebuild the figures: `python phase2/new/results-pack/...` and `phase2/new/day3/`
 ## Still TODO (see SESSION-NOTES.md)
 0. **Claims to fix by the team before recording:** list in PROCESS-LOG entry 104.
 1. **Slide 1:** replace the four dashed `<full name>` placeholders + roles with real names.
-2. **Slide 16 (demo):** decide live screen-share vs embedding the actual video.
+2. **Slide 5 (demo):** decide live screen-share vs embedding the actual video.
 3. Optional: embed the real app (`phase2/map-ui/dist/Wayfind.html`) as a live panel.
 
 Every number in the deck is traceable to `PROJECT-STORY.md` / `PROCESS-LOG.md`. Course rule: an LLM may only
