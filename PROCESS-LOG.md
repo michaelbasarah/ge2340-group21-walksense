@@ -118,6 +118,7 @@ Contents:
 107. 30 Nov: Phase 2 report written in full (`phase2/report/main.tex`) after the user said course staff allow AI help for the project
 108. 30 Nov: Slides: Michael's data explorer and kNN playground embedded live (slides 8, 9); floor figure names each session's iPhone
 109. 30 Nov: Slides: names and SIDs, demo video on slide 18, conclusion leads with iPhone 18; presentation script (kept off the repo)
+110. 30 Nov: Slides: figures and visualizers load from public links, so the deck works as a single file (WhatsApp, the professor)
 - Lessons learned
 - Open questions / next steps
 - See also `PROJECT-STORY.md` (repo root): the whole project as a readable narrative, with links to these entries
@@ -1958,6 +1959,16 @@ Contents:
 - **Outcome:** done; not seen rendered by the agent (no browser here). The Drive file must be shared "anyone with the link" for the embedded player to work.
 - **What changed because of it:** `phase2/presentation/index.html`. `SCRIPT.docx` was pushed in 1d556a6, then taken out of the repo at the user's request ("no need to push script"); it stays only on the user's machine. Afterwards, at the user's request, slide 1 got a small note "Presentation made using Claude". Slide 19 still says "Place accuracy ~50%" without "over all phones".
 - **Links:** entries 104, 108.
+
+## 110. 30 Nov: Slides: figures and visualizers load from public links; deck works as a single file
+
+- **What we tried:** the user sent `index.html` alone over WhatsApp; friends saw no figures and no visualizers (slides 8, 9), because the deck loads them from `fig/` and `viz/` next to the file. The user asked to make the images and visualizers public and link them, so the professor can see them.
+- **Why:** the deck is going to the professor, who will not have the folder.
+- **How:** the repo is public (github.com page returned 200 without login). Every `fig/` and `viz/` reference in `phase2/presentation/index.html` (12 references: images, iframes, "Open full screen" links, print notes) now points to `https://rawcdn.githack.com/michaelbasarah/ge2340-group21-walksense/8699f865c161b4c17f709a714ba9fe3a70302164/phase2/presentation/...`, pinned to commit 8699f86 so the links never change. Slides 8 and 9 also show a visible "Public link" (clickable in the PDF too). Checked with curl: both visualizers return 200 text/html (2,593,254 and 459,940 bytes); images redirect to raw.githubusercontent.com and return 200 image/png.
+- **Result:** `index.html` on its own shows everything, given internet; the whole deck is also public at the githack address of this folder.
+- **Outcome:** success for links (curl). Not looked at in a browser by the agent. Presenting now needs internet (it already did for fonts, plotly and the Drive video).
+- **What changed because of it:** `phase2/presentation/index.html`. A later change to a figure or visualizer needs the pinned commit in these links updated.
+- **Links:** entries 108, 109.
 
 ## Lessons learned
 

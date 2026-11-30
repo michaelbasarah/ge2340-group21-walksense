@@ -139,6 +139,7 @@ svg.mapsvg{width:100%;height:100%; display:block}
 .embed .bar{display:flex; align-items:center; gap:1.2cqw; flex-wrap:wrap}
 .embed .bar .note{margin:0}
 .embed .open{margin-left:auto; font-size:1.25cqw; font-weight:600; color:var(--honest); text-decoration:none; border:1px solid var(--line); border-radius:999px; padding:.4cqw 1.1cqw; background:var(--panel)}
+.plink{color:var(--honest); font-weight:600}
 .embed .open:hover{border-color:var(--honest)}
 .embed .frame{flex:1; min-height:0; background:#fff; border:1px solid var(--line); border-radius:1cqw; overflow:hidden; position:relative}
 .embed iframe{position:absolute; inset:0; border:0; width:100%; height:100%; background:#fff}
@@ -185,7 +186,7 @@ svg.mapsvg{width:100%;height:100%; display:block}
   .slide{counter-increment:page}
   .slide::after{content:"WalkSense · GE2340 Group 21   |   " attr(data-sec) "   |   " counter(page) " / 20"; white-space:pre; position:absolute; right:5.6cqw; bottom:1.8cqw; font-size:1.1cqw; color:var(--faint)}
   .ttl-hero .way{animation:none}
-  .embed iframe{display:none} .embed .ph{font-size:0} .embed .ph::after{content:"Live visualizer, shown in the presentation video (file: " attr(data-file) ")"; font-size:1.6cqw}
+  .embed iframe{display:none} .embed .ph{font-size:0} .embed .ph::after{content:"Live visualizer (open the link above): " attr(data-file); font-size:1.3cqw; padding:0 3cqw; text-align:center; word-break:break-all}
   .embed .open{display:none}
   .demo .vid iframe{display:none} .demo .vid::after{content:"Demo video: drive.google.com/file/d/13l3fy4ieHazyKOaEKNVcPgTUBdjYnb4s"; position:absolute; inset:0; display:grid; place-items:center; color:#fff; font-size:1.4cqw}
   *{-webkit-print-color-adjust:exact; print-color-adjust:exact}
@@ -301,7 +302,7 @@ svg.mapsvg{width:100%;height:100%; display:block}
     <div class="eyebrow">Do the fingerprints actually separate?</div>
     <h1 class="title" style="max-width:66cqw">Magnetic signatures, projected to 2D</h1>
     <div class="split">
-      <div class="figwrap"><img src="fig/tsne-crop.png" alt="t-SNE of magnetic readings, one dot per 5-second window coloured by session; many places form tight same-colour clusters while some overlap with neighbours."></div>
+      <div class="figwrap"><img src="https://rawcdn.githack.com/michaelbasarah/ge2340-group21-walksense/8699f865c161b4c17f709a714ba9fe3a70302164/phase2/presentation/fig/tsne-crop.png" alt="t-SNE of magnetic readings, one dot per 5-second window coloured by session; many places form tight same-colour clusters while some overlap with neighbours."></div>
       <div class="side"><ul class="ticks">
         <li>Each dot is one <b>5-second magnetic window</b>; colour = the day it was recorded.</li>
         <li>Many places form <b>tight clusters that repeat across days</b> — that's the signal kNN uses.</li>
@@ -317,10 +318,10 @@ svg.mapsvg{width:100%;height:100%; display:block}
     <div class="embed">
       <div class="bar">
         <span class="ixbadge">● Interactive. Pick a view, hover dots, click the legend</span>
-        <span class="note">Our data explorer: PCA / t-SNE / MDS views, raw |B|, barometer per stop.</span>
-        <a class="open" href="viz/explore.html" target="_blank" rel="noopener">Open full screen ↗</a>
+        <span class="note">Our data explorer: PCA / t-SNE / MDS views, raw |B|, barometer per stop. Public link: <a class="plink" href="https://rawcdn.githack.com/michaelbasarah/ge2340-group21-walksense/8699f865c161b4c17f709a714ba9fe3a70302164/phase2/presentation/viz/explore.html" target="_blank" rel="noopener">data explorer</a></span>
+        <a class="open" href="https://rawcdn.githack.com/michaelbasarah/ge2340-group21-walksense/8699f865c161b4c17f709a714ba9fe3a70302164/phase2/presentation/viz/explore.html" target="_blank" rel="noopener">Open full screen ↗</a>
       </div>
-      <div class="frame"><div class="ph" data-file="viz/explore.html">Loading the data explorer…</div><iframe data-src="viz/explore.html" title="WalkSense data explorer" loading="lazy"></iframe></div>
+      <div class="frame"><div class="ph" data-file="https://rawcdn.githack.com/michaelbasarah/ge2340-group21-walksense/8699f865c161b4c17f709a714ba9fe3a70302164/phase2/presentation/viz/explore.html">Loading the data explorer…</div><iframe data-src="https://rawcdn.githack.com/michaelbasarah/ge2340-group21-walksense/8699f865c161b4c17f709a714ba9fe3a70302164/phase2/presentation/viz/explore.html" title="WalkSense data explorer" loading="lazy"></iframe></div>
     </div>
   </section>
 
@@ -331,10 +332,10 @@ svg.mapsvg{width:100%;height:100%; display:block}
     <div class="embed">
       <div class="bar">
         <span class="ixbadge">● Interactive. Move the sliders, or load a real window</span>
-        <span class="note">Our kNN playground: 2425 real 5-second windows, 26 places.</span>
-        <a class="open" href="viz/knn_playground.html" target="_blank" rel="noopener">Open full screen ↗</a>
+        <span class="note">Our kNN playground: 2425 real 5-second windows, 26 places. Public link: <a class="plink" href="https://rawcdn.githack.com/michaelbasarah/ge2340-group21-walksense/8699f865c161b4c17f709a714ba9fe3a70302164/phase2/presentation/viz/knn_playground.html" target="_blank" rel="noopener">kNN playground</a></span>
+        <a class="open" href="https://rawcdn.githack.com/michaelbasarah/ge2340-group21-walksense/8699f865c161b4c17f709a714ba9fe3a70302164/phase2/presentation/viz/knn_playground.html" target="_blank" rel="noopener">Open full screen ↗</a>
       </div>
-      <div class="frame"><div class="ph" data-file="viz/knn_playground.html">Loading the kNN playground…</div><iframe data-src="viz/knn_playground.html" title="WalkSense kNN playground" loading="lazy"></iframe></div>
+      <div class="frame"><div class="ph" data-file="https://rawcdn.githack.com/michaelbasarah/ge2340-group21-walksense/8699f865c161b4c17f709a714ba9fe3a70302164/phase2/presentation/viz/knn_playground.html">Loading the kNN playground…</div><iframe data-src="https://rawcdn.githack.com/michaelbasarah/ge2340-group21-walksense/8699f865c161b4c17f709a714ba9fe3a70302164/phase2/presentation/viz/knn_playground.html" title="WalkSense kNN playground" loading="lazy"></iframe></div>
     </div>
   </section>
 
@@ -343,7 +344,7 @@ svg.mapsvg{width:100%;height:100%; display:block}
     <div class="eyebrow">Our most important finding</div>
     <h1 class="title" style="max-width:72cqw; font-size:3.2cqw">The same model scored 99% and 50% — only one was real</h1>
     <div class="split">
-      <div class="figwrap"><img src="fig/honest-vs-leaky.png" alt="Bar chart: the same fused kNN scored 99.1% when train and test share a recording (leaky) but 45–50% under honest splits, all far above the 3.8% chance line."></div>
+      <div class="figwrap"><img src="https://rawcdn.githack.com/michaelbasarah/ge2340-group21-walksense/8699f865c161b4c17f709a714ba9fe3a70302164/phase2/presentation/fig/honest-vs-leaky.png" alt="Bar chart: the same fused kNN scored 99.1% when train and test share a recording (leaky) but 45–50% under honest splits, all far above the 3.8% chance line."></div>
       <div class="side"><ul class="ticks">
         <li>Our first pilot hit <b class="hl-a">94%</b> — but train &amp; test came from the <b>same recording</b>. Neighbouring readings are near&#8209;copies: <b class="hl-a">leakage</b>.</li>
         <li>Split <b>honestly</b> — hold out a whole session — and it's <b class="hl">50%</b>.</li>
@@ -362,7 +363,7 @@ svg.mapsvg{width:100%;height:100%; display:block}
       <div class="stat ink"><div class="big">13×</div><div class="lbl">better than random<br>across 26 candidate places</div></div>
     </div>
     <div class="split" style="margin-top:.6cqw">
-      <div class="figwrap"><img style="--h:26cqw" src="fig/accuracy-tests.png" alt="Every test we ran, leaky in amber and honest held-out in blue; honest results cluster around 45–52%, all far above the chance tick."></div>
+      <div class="figwrap"><img style="--h:26cqw" src="https://rawcdn.githack.com/michaelbasarah/ge2340-group21-walksense/8699f865c161b4c17f709a714ba9fe3a70302164/phase2/presentation/fig/accuracy-tests.png" alt="Every test we ran, leaky in amber and honest held-out in blue; honest results cluster around 45–52%, all far above the chance tick."></div>
       <div class="side"><ul class="ticks"><li>By recording, by physical stop, by whole session — they <b>agree around ~50%</b>.</li><li>So the model <b class="hl">generalises</b>; it's not a fluke of one split.</li><li>Deterministic re-runs give the <b>same number every time</b>.</li></ul></div>
     </div>
   </section>
@@ -387,7 +388,7 @@ svg.mapsvg{width:100%;height:100%; display:block}
     <div class="eyebrow">What gets confused with what</div>
     <h1 class="title" style="max-width:58cqw; font-size:3.3cqw">A strong diagonal, blur near the centre</h1>
     <div class="split">
-      <div class="figwrap"><img src="fig/confusion.png" alt="Two confusion matrices: the fused kNN, leave one session out (window accuracy 48%), and the same handset on another day (13 of 26 recordings exact)."></div>
+      <div class="figwrap"><img src="https://rawcdn.githack.com/michaelbasarah/ge2340-group21-walksense/8699f865c161b4c17f709a714ba9fe3a70302164/phase2/presentation/fig/confusion.png" alt="Two confusion matrices: the fused kNN, leave one session out (window accuracy 48%), and the same handset on another day (13 of 26 recordings exact)."></div>
       <div class="side"><ul class="ticks">
         <li>Dark <b>diagonal</b> = correct. The floor-5 and floor-4 blocks almost never cross — <b class="hl-g">floors don't get confused</b>.</li>
         <li>Mistakes sit <b>next to</b> the diagonal: physically adjacent places.</li>
@@ -401,7 +402,7 @@ svg.mapsvg{width:100%;height:100%; display:block}
     <div class="eyebrow">Where it's strong, where it slips</div>
     <h1 class="title" style="max-width:66cqw; font-size:3.2cqw">Open, distinctive spots win; look-alikes blur</h1>
     <div class="split">
-      <div class="figwrap"><img src="fig/phone-place.png" alt="Heatmap of correct-over-total per place and phone on both floors; canteen and entrance score highest, adjacent study rooms and toilets lowest, iPhones outperform the other phones."></div>
+      <div class="figwrap"><img src="https://rawcdn.githack.com/michaelbasarah/ge2340-group21-walksense/8699f865c161b4c17f709a714ba9fe3a70302164/phase2/presentation/fig/phone-place.png" alt="Heatmap of correct-over-total per place and phone on both floors; canteen and entrance score highest, adjacent study rooms and toilets lowest, iPhones outperform the other phones."></div>
       <div class="side"><ul class="ticks">
         <li><b>Landmarks score high</b> — canteen, main entrance, lecture-theatre doors.</li>
         <li><b>Adjacent look-alikes blur</b> — neighbouring study rooms and toilets.</li>
@@ -415,7 +416,7 @@ svg.mapsvg{width:100%;height:100%; display:block}
     <div class="eyebrow">Floor detection</div>
     <h1 class="title" style="max-width:56cqw; font-size:3.3cqw">The barometer nails the floor</h1>
     <div class="split">
-      <div class="figwrap"><img src="fig/floor-timeline.png" alt="Pressure-over-time panels per session; a clean step marks every floor-5-to-floor-4 change on the iPhone while the Samsung barometer scatters unusably."></div>
+      <div class="figwrap"><img src="https://rawcdn.githack.com/michaelbasarah/ge2340-group21-walksense/8699f865c161b4c17f709a714ba9fe3a70302164/phase2/presentation/fig/floor-timeline.png" alt="Pressure-over-time panels per session; a clean step marks every floor-5-to-floor-4 change on the iPhone while the Samsung barometer scatters unusably."></div>
       <div class="side"><ul class="ticks green">
         <li>A clean pressure <b>step</b> marks every floor change — <b>26/26, 42/42</b> on good phones.</li>
         <li>Our fallback rule recovered a dropout from <b class="hl-a">20/32 → 30/32</b>.</li>
