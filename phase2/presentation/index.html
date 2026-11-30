@@ -147,6 +147,9 @@ svg.mapsvg{width:100%;height:100%; display:block}
 .demo{flex:1; margin-top:1.4cqw; display:grid; grid-template-columns:51cqw minmax(0,1fr); gap:2.8cqw}
 .demo .screen{align-self:center; display:flex; flex-direction:column; gap:.7cqw}
 .demo .screen img{display:block; width:100%; border:1px solid var(--line); border-radius:1cqw}
+.demo .vid{position:relative; width:100%; aspect-ratio:16/9; background:#000; border:1px solid var(--line); border-radius:1cqw; overflow:hidden}
+.demo .vid iframe{position:absolute; inset:0; width:100%; height:100%; border:0}
+.demo .vlink{margin-left:1cqw; font-family:Inter,sans-serif; font-size:1.25cqw; color:var(--honest); text-decoration:none; font-weight:600}
 .demo .screen .cap{font-family:Sora; font-weight:600; font-size:1.6cqw; color:var(--ink)}
 .demo .screen .sub{font-size:1.3cqw; color:var(--muted)}
 
@@ -184,6 +187,7 @@ svg.mapsvg{width:100%;height:100%; display:block}
   .ttl-hero .way{animation:none}
   .embed iframe{display:none} .embed .ph{font-size:0} .embed .ph::after{content:"Live visualizer, shown in the presentation video (file: " attr(data-file) ")"; font-size:1.6cqw}
   .embed .open{display:none}
+  .demo .vid iframe{display:none} .demo .vid::after{content:"Demo video: drive.google.com/file/d/13l3fy4ieHazyKOaEKNVcPgTUBdjYnb4s"; position:absolute; inset:0; display:grid; place-items:center; color:#fff; font-size:1.4cqw}
   *{-webkit-print-color-adjust:exact; print-color-adjust:exact}
 }
 </style>
@@ -208,12 +212,12 @@ svg.mapsvg{width:100%;height:100%; display:block}
       <h1 class="title" style="font-size:7cqw; max-width:none; margin-top:1.8cqw">WalkSense</h1>
       <div class="lead" style="font-size:2.15cqw; max-width:45cqw; color:var(--ink)">Camera-free indoor wayfinding — type where you want to go, and the phone tells you <span class="hl">which floor you're on, where you are, and how to get there</span>, using only the sensors every phone already has.</div>
       <div class="names">
-        <div class="chip"><div class="nm edit">Benedicta &lt;full name&gt;</div><div class="ro edit">Data collection &amp; app</div></div>
-        <div class="chip"><div class="nm edit">Michael &lt;full name&gt;</div><div class="ro edit">Modelling &amp; analysis</div></div>
-        <div class="chip"><div class="nm edit">Tian &lt;full name&gt;</div><div class="ro edit">Collection &amp; UI</div></div>
-        <div class="chip"><div class="nm edit">Chris &lt;full name&gt;</div><div class="ro edit">Data collection</div></div>
+        <div class="chip"><div class="nm">Benedicta Amabel Riyadi</div><div class="ro">58732883</div></div>
+        <div class="chip"><div class="nm">Michael Terence Basarah</div><div class="ro">58786756</div></div>
+        <div class="chip"><div class="nm">Emmanuelle Sebastian Sanjaya</div><div class="ro">58753621</div></div>
+        <div class="chip"><div class="nm">Chris Amadeus Putra Simatupang</div><div class="ro">59863868</div></div>
       </div>
-      <div class="meta-line"><span class="pill">Phase 2</span><span class="pill">CityU · AC floors 5 &amp; 4</span><span class="pill">26 places</span><span class="pill">github.com/michaelbasarah/ge2340-group21-walksense</span></div>
+      <div class="meta-line"><span class="pill">Phase 2</span><span class="pill">CityU · AC floors 5 &amp; 4</span><span class="pill">26 places</span></div>
     </div>
   </section>
 
@@ -272,8 +276,7 @@ svg.mapsvg{width:100%;height:100%; display:block}
       <div class="day"><div class="d">26 Nov</div><div class="w">Extra handset</div><div class="tag">52 recs</div></div>
     </div>
     <div class="statrow" style="margin:auto 0; gap:3.4cqw; align-items:flex-start">
-      <div class="side" style="flex:1.3; align-self:flex-start"><ul class="ticks"><li><b>phyphox</b> records accelerometer, gyroscope, magnetometer &amp; barometer; <b>WiGLE</b> logs Wi-Fi.</li><li>At each stop we stand <b>~60 s facing the place</b>; walks are recorded between stops.</li></ul></div>
-      <div class="side" style="flex:1; align-self:flex-start"><ul class="ticks amber"><li>Discipline we learned the hard way: <b>one phone per protocol</b>, log every sensor at stops, <b>same orientation every time</b>, new recording per stop.</li></ul></div>
+      <div class="side" style="flex:1.3; align-self:flex-start"><ul class="ticks"><li><b>phyphox</b> records accelerometer, gyroscope, magnetometer &amp; barometer; <b>WiGLE</b> logs Wi-Fi.</li><li>At each stop we stand <b>~60 s facing the place</b>; walks are recorded between stops.</li><li>Phone held <b>the same orientation every time</b>, flat like a map.</li></ul></div>
     </div>
   </section>
 
@@ -454,13 +457,13 @@ svg.mapsvg{width:100%;height:100%; display:block}
 
   <!-- 16 DEMO -->
   <section class="slide" data-sec="Demonstration">
-    <div class="eyebrow">Live demonstration</div>
+    <div class="eyebrow">Demonstration</div>
     <h1 class="title" style="max-width:52cqw; font-size:3.4cqw">Seeing it work, end to end</h1>
     <div class="demo">
       <div class="screen">
-        <img src="fig/app-live.jpg" alt="The WalkSense app replaying a 28 Nov recording: just arrived on 4F, with the route to LT1A drawn and the next step shown.">
-        <div class="cap">Screen-share: live walk demo</div>
-        <div class="sub">phyphox on the phone → laptop guesses floor, place &amp; route in real time</div>
+        <div class="vid"><iframe data-src="https://drive.google.com/file/d/13l3fy4ieHazyKOaEKNVcPgTUBdjYnb4s/preview" title="WalkSense demo video" allow="autoplay; fullscreen" allowfullscreen></iframe></div>
+        <div class="cap">Demo video (2 min) <a class="vlink" href="https://drive.google.com/file/d/13l3fy4ieHazyKOaEKNVcPgTUBdjYnb4s/view?usp=sharing" target="_blank" rel="noopener">Open in Drive ↗</a></div>
+        <div class="sub">Press play, then the full-screen button in the player's corner. phyphox on the phone → laptop guesses floor, place &amp; route in real time.</div>
       </div>
       <div class="side">
         <div class="kicker" style="color:var(--good)">Latest trial · 28 Nov, 11 pm</div>
@@ -488,10 +491,10 @@ svg.mapsvg{width:100%;height:100%; display:block}
   <!-- 18 CONCLUSION -->
   <section class="slide" data-sec="Conclusion">
     <div class="eyebrow">Conclusion</div>
-    <h1 class="title" style="max-width:64cqw; font-size:3cqw">A phone can place you indoors — honestly, about half the time</h1>
+    <h1 class="title" style="max-width:64cqw; font-size:3cqw">A phone can place you indoors, with no extra hardware</h1>
     <div class="split">
-      <div class="side"><ul class="ticks"><li><b>Floor + language + routing: solved.</b> Place to ~50% (13× chance) with sensors alone.</li><li><b>Next:</b> denser fingerprints, fuse heading more strongly, a scored live walk with ground truth.</li><li>The honest-evaluation habit is what we'd carry to any future AI project.</li></ul></div>
-      <div class="side"><div class="card" style="background:var(--panel-2)"><div class="kicker">Thank you</div><h3>Questions?</h3><p>Group 21 · WalkSense<br><span class="edit">Benedicta · Michael · Tian · Chris</span><br><span style="font-size:1.35cqw">github.com/michaelbasarah/<wbr>ge2340-group21-walksense</span></p></div></div>
+      <div class="side"><ul class="ticks"><li><b>Floor + language + routing: solved.</b> On our demo phone (iPhone 18), the right place <b>70.6%</b> of the time on held-out sessions; ~50% averaged over all five phones (chance 3.8%).</li><li><b>Next:</b> denser fingerprints, fuse heading more strongly, a scored live walk with ground truth.</li><li>The honest-evaluation habit is what we'd carry to any future AI project.</li></ul></div>
+      <div class="side"><div class="card" style="background:var(--panel-2)"><div class="kicker">Thank you</div><h3>Questions?</h3><p>Group 21 · WalkSense<br>Benedicta · Michael · Emmanuelle · Chris<br><span style="font-size:1.35cqw">github.com/michaelbasarah/<wbr>ge2340-group21-walksense</span></p></div></div>
     </div>
   </section>
 

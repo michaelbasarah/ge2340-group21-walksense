@@ -117,6 +117,7 @@ Contents:
 106. 30 Nov: Phase 2 report scaffold (`phase2/report/`): template, tables, figures, references and per-section fact outlines; prose left to the team (course LLM rule)
 107. 30 Nov: Phase 2 report written in full (`phase2/report/main.tex`) after the user said course staff allow AI help for the project
 108. 30 Nov: Slides: Michael's data explorer and kNN playground embedded live (slides 8, 9); floor figure names each session's iPhone
+109. 30 Nov: Slides: names and SIDs, demo video on slide 18, conclusion leads with iPhone 18; presentation script (`SCRIPT.docx`)
 - Lessons learned
 - Open questions / next steps
 - See also `PROJECT-STORY.md` (repo root): the whole project as a readable narrative, with links to these entries
@@ -1948,6 +1949,16 @@ Contents:
 - **What changed because of it:** `phase2/presentation/index.html`, `README.md`, `fig/floor-timeline.png`, `viz/`; `phase2/new/results-pack/build.py`, `out/fig_floor_timeline_slide.*`. The report figure `fig_floor_timeline_report.png` still has the old legend until a full results-pack rebuild.
 - **Links:** entries 101, 104; `phase2/new/day3/config.json`.
 
+## 109. 30 Nov: Slides: names and SIDs, demo video embedded, conclusion leads with the iPhone 18; presentation script
+
+- **What we tried:** the user asked to (a) take full names and student IDs from Phase 1, without roles, and drop the GitHub link on slide 1; (b) merge slide 5's amber box into the blue list as "same phone orientation every time"; (c) answer "we only use ip18 for the final product, is it still 50%??" on the last slide; (d) put the demo video (Google Drive) on slide 18, opened full screen from the slide; (e) write a presentation script the team will divide themselves.
+- **Why:** the video must open with the topic and all four full names; the conclusion quoted only the all-phone ~50%, although the product runs on the iPhone 18.
+- **How:** names and SIDs from `Phase1_Contribution_TO_SIGN.docx` (outside the repo): Benedicta Amabel Riyadi, Michael Terence Basarah, Emmanuelle Sebastian Sanjaya, Chris Amadeus Putra Simatupang; "Tian" on the old slide taken to be Emmanuelle (the only remaining member). Slide 18: Drive `/preview` iframe (loaded when the slide opens, fullscreen allowed) plus an "Open in Drive" link; in print the link is shown instead. Slide 20 title "A phone can place you indoors, with no extra hardware"; first point gives ip18 60/85 = 70.6% and ~50% over all phones (`results-pack/out/numbers.md` `derived.phone.ip18`, LOSO 191/379). `SCRIPT.docx` built with python-docx: one section per slide with a blank speaker line, spoken text, bracketed actions; every number taken from the slides / `numbers.md`.
+- **Result:** script 1408 spoken words (about 10.8 min at 130 words per minute) + 2 min video = about 13 min. Per-phone LOSO from `numbers.md` quoted to the user: ip18 70.6%, a56 56.6%, ip16 51.6%, a55 39.6%, s24 25.8%.
+- **Outcome:** done; not seen rendered by the agent (no browser here). The Drive file must be shared "anyone with the link" for the embedded player to work.
+- **What changed because of it:** `phase2/presentation/index.html`, `phase2/presentation/SCRIPT.docx`. Slide 19 still says "Place accuracy ~50%" without "over all phones".
+- **Links:** entries 104, 108.
+
 ## Lessons learned
 
 - **Same-recording splits give fake accuracy.** 94% (pilot) became 78% on later revisits and 18 to 24% on another day, for the same kind of features. Always report the honest split and label the leaky one as leaky.
@@ -2043,7 +2054,7 @@ Contents:
 
 - **Play / Pause (entry 105):** press it once with the real iPhone. Running without the laptop needs our own app (Expo Go, with the tracker moved to the phone); not started.
 - **Report (entries 106, 107):** full draft written; fill IDs/emails and the video link, compile on Overleaf, confirm 4 to 6 pages, every member reads it once.
-- **Slides (entries 104, 108):** fill the four full names, reword the listed claims, embed the recorded demo video on slide 18, export the PDF. The report's floor figure still prints `iPhone17,4`: rebuild the results pack and recopy it to `phase2/report/fig/`.
+- **Slides (entries 104, 108, 109):** names, SIDs and demo video done; check the Drive video plays for others (incognito), say "over all phones" on slide 19, rehearse with `SCRIPT.docx` and time it, export the PDF. The report's floor figure still prints `iPhone17,4`: rebuild the results pack and recopy it to `phase2/report/fig/`.
 - **v3 rides and search (entry 103):** ride the escalator and the lift once with the real iPhone 18 Pro; run `eval_gemini_v3.py` with a key; decide if the 8 s lock at escalators and the lift is too long in use.
 - **After the corrections (entry 102):** score the 28-Nov night recordings (entry 100) if their true places are known; measure the guard's cost on correct answers (`replay_1s.py`); compare the floor code with `fix/live-ip18`; correct the v2 `odd_dist.py` docstring on `main`.
 - **iPhone 18 Pro live walk (entry 99):** redo it with the phone in hand, flat, facing the door, away from the laptop, VPN quit, and write down each stand's place and time; then score it. Run `replay_1s.py` for the guard's cost when memory allows.
