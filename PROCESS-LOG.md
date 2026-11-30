@@ -115,6 +115,7 @@ Contents:
 104. 30 Nov: slide deck polished (layout, figures, PDF, route map); wording unchanged, wrong claims listed for the team
 105. 30 Nov: Play / Pause button on the page (phyphox must stay in front); one-iPhone version checked, not built
 106. 30 Nov: Phase 2 report scaffold (`phase2/report/`): template, tables, figures, references and per-section fact outlines; prose left to the team (course LLM rule)
+107. 30 Nov: Phase 2 report written in full (`phase2/report/main.tex`) after the user said course staff allow AI help for the project
 - Lessons learned
 - Open questions / next steps
 - See also `PROJECT-STORY.md` (repo root): the whole project as a readable narrative, with links to these entries
@@ -1926,6 +1927,16 @@ Contents:
 - **What changed because of it:** the team has a template-compliant report with every number, table, figure and reference in place and a fact outline per section.
 - **Links:** `phase2/report/main.tex`, `phase2/report/README.md`, `phase2/report/fig/`; sources `phase2/new/results-pack/out/`, `PROJECT-STORY.md`; entries 91, 95, 99, 100, 103, 104.
 
+## 107. 30 Nov: Phase 2 report written in full (user: course staff allow AI help for the project)
+
+- **What we tried:** after the scaffold of entry 106, the user said: "it's allowed now and the prof himself told us to use you ... the thing that isnt allowed to use you is when doing quiz and exams", and asked for the report itself. The agent wrote the prose of all six sections into `phase2/report/main.tex`.
+- **Why:** the report is due 30 Nov. The written policy in `Project-Description.pdf` ("NOT allowed to use these tools to generate text from scratch") and the `CLAUDE.md` course-rule section were not changed; the decision rests on the user's account of what the instructor allowed. The user was told to keep that permission in writing and to consider an AI-use acknowledgement.
+- **How:** red boxes of entry 106 replaced by paragraphs built only from their facts (same sources: `results-pack/out/`, `PROJECT-STORY.md`, entries 5, 9, 14, 40, 42, 55, 61, 64, 70, 74, 75, 89, 91, 95, 99, 100, 104). Claims listed as wrong in entry 104 were avoided (README list). Table 3 row renamed "LLM only (Claude)" to match `table_request_matching.csv`. Trimmed for the 6-page limit: about 2,180 words of prose, three figures narrowed (0.66 / 0.56 / 0.42 linewidth), references in footnotesize. Checked by script: braces balanced, all 14 references cited, every label referenced, no scaffold boxes left.
+- **Result:** full draft; IDs, emails and the demo link are still placeholders.
+- **Outcome:** done except for compiling. **Not compiled** (no LaTeX here), so the page count is an estimate of about 6 pages and must be checked on Overleaf; README lists what to cut if it runs over.
+- **What changed because of it:** `phase2/report/main.tex`, `phase2/report/README.md`.
+- **Links:** `phase2/report/`; entries 104, 106.
+
 ## Lessons learned
 
 - **Same-recording splits give fake accuracy.** 94% (pilot) became 78% on later revisits and 18 to 24% on another day, for the same kind of features. Always report the honest split and label the leaky one as leaky.
@@ -2020,7 +2031,7 @@ Contents:
 ## Open questions / next steps
 
 - **Play / Pause (entry 105):** press it once with the real iPhone. Running without the laptop needs our own app (Expo Go, with the tracker moved to the phone); not started.
-- **Report (entry 106):** write the six sections in our own words from the red boxes in `phase2/report/main.tex`, fill IDs/emails and the video link, compile on Overleaf, check 4 to 6 pages, remove every box, cite every reference.
+- **Report (entries 106, 107):** full draft written; fill IDs/emails and the video link, compile on Overleaf, confirm 4 to 6 pages, every member reads it once.
 - **Slides (entry 104):** fill the four full names, reword the listed claims, export the PDF.
 - **v3 rides and search (entry 103):** ride the escalator and the lift once with the real iPhone 18 Pro; run `eval_gemini_v3.py` with a key; decide if the 8 s lock at escalators and the lift is too long in use.
 - **After the corrections (entry 102):** score the 28-Nov night recordings (entry 100) if their true places are known; measure the guard's cost on correct answers (`replay_1s.py`); compare the floor code with `fix/live-ip18`; correct the v2 `odd_dist.py` docstring on `main`.
