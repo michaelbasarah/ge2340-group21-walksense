@@ -1,0 +1,36 @@
+{
+ "what": "Threshold of the live \"compass reading unlike training\" guard (PROCESS-LOG entry 99).",
+ "device": "iPhone19,2",
+ "sessions": [
+  "sesi1",
+  "25nov",
+  "25night",
+  "27nov"
+ ],
+ "n_windows": 2305,
+ "p50": 3.641,
+ "p95": 16.011,
+ "odd_dist": 22.941,
+ "per_session": {
+  "sesi1": {
+   "n_windows": 649,
+   "p50": 3.503,
+   "p99": 16.556
+  },
+  "25nov": {
+   "n_windows": 624,
+   "p50": 2.991,
+   "p99": 21.182
+  },
+  "25night": {
+   "n_windows": 768,
+   "p50": 4.391,
+   "p99": 72.891
+  },
+  "27nov": {
+   "n_windows": 264,
+   "p50": 4.206,
+   "p99": 22.555
+  }
+ }
+}

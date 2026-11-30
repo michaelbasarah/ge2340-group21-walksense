@@ -114,6 +114,10 @@ Contents:
 103. 30 Nov: v3: faster floor switch, point locked while riding, step and map switch with the floor, "near" search fixed (recordings only, Gemini not called)
 104. 30 Nov: slide deck polished (layout, figures, PDF, route map); wording unchanged, wrong claims listed for the team
 105. 30 Nov: Play / Pause button on the page (phyphox must stay in front); one-iPhone version checked, not built
+106. 30 Nov: the point locks to the escalator, 5F shows as the ride ends; screen recording (replay) of the last play
+107. 30 Nov: demo video, two live trips with the person, the app and phyphox in one frame
+108. 30 Nov: demo video, second cut: Trip 1 ends at Exit 5, same redrawn sensor panel in both trips
+109. 30 Nov: the app of entry 106 becomes phase2/v4/upload (branch feat/v4-ui)
 - Lessons learned
 - Open questions / next steps
 - See also `PROJECT-STORY.md` (repo root): the whole project as a readable narrative, with links to these entries
@@ -1916,8 +1920,57 @@ Contents:
 - **What changed because of it:** `phase2/v3/upload/` (`index.html`, `live.py`, `server.py`, `test_control.py`, `README.md`). Nothing downloaded or published.
 - **Links:** `phase2/v3/upload/`; entries 26, 99, 103.
 
+## 106. 30 Nov: the point locks to the escalator, 5F shows as the ride ends; screen recording (replay) of the last play
+
+- **What we tried:** the user asked to lock the point to the up escalator on 4F when going there, and to change the floor as soon as upstairs is detected.
+- **Why:** on `20261130-115003.zip` (LT1A to the canteen, up the escalator) the app said LT2B 100% and then gate on the escalator, and showed 5F at 71.5 s, about 5 s after the pressure stopped falling (about 66 s).
+- **How:** branch `amabel-30nov` (081b989). The ride code of entry 103 (commit 620e041: `live.py`, `walksense.py`, `server.py`, `index.html`, `test_live.py`, `test_live_ride.py`, `search.arrival` only, not its "near" search). New: (1) the page tells the tracker where the drawn route changes floor; if the walking dot heads there and a stand begins, the point locks there at once; (2) when the pressure shows a ride, the point goes to the escalator of that direction, except at the lift; (3) if no floor change follows, the old point comes back.
+- **Result** (`phase2/v3/upload/out/escalator_lock_2026-11-30.txt`):
+  - 115003 with the route: locked to the up escalator at 49.5 s, riding at 56.5 s, 5F at 65.0 s, Canteen lit at 76.5 s. Entry 103's code alone locked LT2B. Without a route it still shows LT2B from 52.0 to 56.5 s, then the escalator.
+  - All 5 rides in 4 recordings (28 Nov night and today): right escalator, right floor. 9 recordings of today without a ride: none detected.
+  - A play started on the wrong floor (5F instead of 4F) does not switch.
+- **Tests:** live ride 18, live 1, walksense 16 pass. Search: 23 of 24; `test_gemini_v2_from_and_to` expects the key 'v2' while 081b989 already uses 'v2-map' (not changed by this work). One ride test changed on purpose: a ride with no known place now gives the arrival guess.
+- **Screen recording:** the real page against a stand-in phone that replays 115003 at real speed (pressure 3.3 s late), labelled on screen as a replay; 86.27 s. It is not a live walk.
+- **Failures on the way:** two shell quoting errors (nothing written); a number type in the stand-in phone and a missing video encoder (fixed); the first version of the server change broke one search test (fixed).
+- **Outcome:** works on recordings. Built while looking at 115003, so that ride is not a blind test; the other 4 rides were not used to set anything new. Not walked live.
+- **What changed because of it:** the files above and `out/escalator_lock_2026-11-30.txt`. The video is not committed. Entries 102 to 105 are on `feat/v3-ui`, so this one is 106.
+- **Links:** `phase2/v3/upload/`; `phase2/video recording for showing it works/walksense_escalator_replay.mp4` (local); entries 103, 105 on `feat/v3-ui`.
+
+## 107. 30 Nov: demo video, two live trips with the person, the app and phyphox in one frame
+
+- **What we tried:** one demo video from the 30-Nov recordings: Trip 1 (Y5-202 to the male disabled toilet, 5F) and Trip 2 (LT1a to the canteen).
+- **Why:** show that the app works, with the real walk, the app screen and the phone's phyphox data side by side.
+- **How:** `phase2/video recording for showing it works/edit/make_video.py` (ffmpeg + Pillow, no Premiere). Panels are placed by phone time: the app from its "phone time" text, the person clip by matching camera motion to the accelerometer, the phyphox clip from the moment Play is pressed. Everything plays at 1x. Trip 1 uses the third attempt in `WalkSense - Google Chrome 2026-11-30 11-36-07.mp4` (user's choice, matching `IMG_7777.MOV`); its sensor panel is replotted from `v3/upload/recordings/20261130-113913.zip`, because no phyphox screen recording exists for that walk. Trip 2 uses the 11-49-48 app recording, `IMG_7778.MOV` and the 11.57.27 WhatsApp phyphox clip.
+- **Result:** `edit/walksense_demo.mp4`, 152.92 s, 60.3 MB, 2560x1440 (numbers printed by the script and ffmpeg). Trip 2: the app reads LT1A (100%), then "Not sure: maybe LT2B" and "Not sure: maybe Entrance gate (4F)" while on the escalator, then "5F Canteen entrance (100%)". Trip 1: the app follows Y5-202 to "Walking toward Exit 10", then stops updating at phone time 172.8 s and 22 steps and later shows "Not connected to the phone. URLError: urlopen error timed out"; the recording ends there, so the toilet is never shown as reached. The person clip does continue to the end of the corridor.
+- **Outcome:** Trip 2 success on the app screen. Trip 1 is a partial result, shown with an on-screen note and no "arrived" label. No sampled frame of any 30-Nov recording shows an arrival at the male disabled toilet; the first attempt (0 to about 95 s of the same file) reads "Walking toward Male disabled toilet (5F)" at 85 s and "Walking toward Male toilet" at 90 s. Two failed builds before the final one: ffmpeg hung on endless padded inputs, and the person panel ran 16 to 19 s early because `setpts` after `fps` made `tpad` ignore its start delay (found by looking at frames).
+- **What changed because of it:** the demo can be rebuilt with one script. The camera file times were about 9 s off the phone's walk starts, so file times are not used for sync.
+- **Links:** `phase2/video recording for showing it works/` (raw clips and the output are not committed), `phase2/v3/upload/recordings/` (gitignored); entries 99, 100. Not committed yet.
+
+## 108. 30 Nov: demo video, second cut: Trip 1 ends at Exit 5, same redrawn sensor panel in both trips
+
+- **What we tried:** recut the entry-107 video: one phyphox style throughout, and Trip 1 stopping at Exit 5 near the toilet (requested by the user).
+- **Why:** the first cut mixed a redrawn chart (Trip 1) with a phone screen clip (Trip 2), and its Trip 1 app froze when the phone disconnected.
+- **How:** `make_video.py`. Both sensor panels are replotted from the saved phyphox data (`20261130-113551.zip`, `20261130-115003.zip`). Trip 1 uses the first attempt in the 11-36-07 app recording and stops while the dot is at Exit 5 (app time 72.8 s, phone time 89.0 s). The person clip `IMG_7777.MOV` is from the later, third attempt, so it is aligned at the walk start only and labelled on screen "same route, filmed on a later walk".
+- **Result:** `edit/walksense_demo.mp4`, 140.02 s (printed by the script). At the stop the app reads "Walking toward Exit 5 (emergency exit)" with 66 steps. Right after it the dot moves between Male toilet and Exit 5; that part is not shown.
+- **Outcome:** success as an edit. Trip 1 shows the app following the route to Exit 5, not an arrival at the disabled toilet, and its person panel is not the same walk as its app and sensor panels. Do not present it as a synced recording.
+- **What changed because of it:** replaces the entry-107 cut (same output file). The 11.57.27 phyphox clip is no longer used.
+- **Links:** `phase2/video recording for showing it works/edit/make_video.py`; entry 107. Not committed yet.
+
+## 109. 30 Nov: the app of entry 106 becomes phase2/v4/upload (branch feat/v4-ui)
+
+- **What we tried:** the user asked to push everything and to push the app as a new version.
+- **Why:** entry 106 was built on 081b989 inside `phase2/v3/upload`, while `feat/v3-ui` has newer v3 work (entries 103, 105). Pushing it over v3 would have removed that.
+- **How:** `phase2/v4/upload` is a copy of `phase2/v3/upload` at local commit c5cdead; the README got a short note on top, nothing else changed. `phase2/v3/upload` stays as on `feat/v3-ui`.
+- **Result:** v4 = v3 of 081b989 + ride code of entry 103 + escalator lock of entry 106. Not in v4: Play / Pause and the fresh stand after a pause (entry 105), the "near" search (entry 103).
+- **Outcome:** pushed as a branch; `main` not touched. The demo-video entries written as 102 and 103 in another session are 107 and 108 here, because those numbers were taken.
+- **What changed because of it:** `phase2/v4/upload`, `.gitignore` (v4 recordings and uploads stay local), `edit/make_video.py` and the replay video. Clips that show people, and files over GitHub's 100 MB limit, are not pushed (public repo).
+- **Links:** `phase2/v4/upload/`; entries 103, 105 to 108.
+
 ## Lessons learned
 
+- **On an escalator trust the pressure and the route, not the magnetic place model.** It was 100% sure of a wrong place there (entry 106).
+- **Film the person, the app and the phone on the same attempt.** The only Trip 1 person clip is from a different attempt than the app run that reached Exit 5 (entry 108).
+- **Sync videos by events, not by file times.** The camera files were about 9 s off the phone's walk starts; matching camera motion to the accelerometer fixed it (entry 107).
 - **Same-recording splits give fake accuracy.** 94% (pilot) became 78% on later revisits and 18 to 24% on another day, for the same kind of features. Always report the honest split and label the leaky one as leaky.
 - **Check how a label was made before trusting it.** A rule that looked fine ("stop = origin of next walk") silently mislabelled stops with no walk after them. The collector's route list fixed 6 of 42 labels.
 - **A fixed pressure threshold fails because of weather; compare consecutive stops instead.** Step tracking got 42/42 and 26/26.
@@ -2009,6 +2062,8 @@ Contents:
 
 ## Open questions / next steps
 
+- **Escalator lock (entry 106):** walk it live once, up and down, with the right start floor. The lift without a route or a confident lift stand would be taken for the escalator.
+- **Demo video (entries 107, 108):** Trip 1 stops at Exit 5 and never shows an arrival at the toilet, and its person clip is from another attempt; redo that walk (phone, laptop and camera recording together) if the demo must show it reaching the toilet. Someone must watch the whole video once for pacing and sound.
 - **Play / Pause (entry 105):** press it once with the real iPhone. Running without the laptop needs our own app (Expo Go, with the tracker moved to the phone); not started.
 - **Slides (entry 104):** fill the four full names, reword the listed claims, export the PDF.
 - **v3 rides and search (entry 103):** ride the escalator and the lift once with the real iPhone 18 Pro; run `eval_gemini_v3.py` with a key; decide if the 8 s lock at escalators and the lift is too long in use.
