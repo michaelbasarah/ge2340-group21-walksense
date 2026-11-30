@@ -12,8 +12,7 @@ Open `index.html` in a browser → **Ctrl/⌘-P** → **Save as PDF** → **Land
 enable **Background graphics**. Print CSS lays out one slide per page, with its own footer and page number.
 
 ## Three live, interactive visualizations (not images)
-- **Slide 6 — kNN classifier.** Move the cursor over the plot; it finds the *k* nearest fingerprints and
-  votes. k = 1/3/5/7 buttons. Illustrative 2D stand-in for the 3-axis magnetic features.
+- **Slide 7 — kNN playground (live, team-built).** `viz/knn_playground.html` (copy of `phase2/new/day3/out/knn_playground.html`): sliders, real windows, votes. It uses plotly from jsDelivr, so they need internet; "Open full screen" opens them in a new tab. Click outside the frame to get the deck's arrow keys back. Re-copy after a pipeline rerun.
 - **Slide 10 — neighbour graph.** Both floors from our real surveyed coordinates; each place sized/coloured
   by its **real** self-match % (from `fig_knn_neighbour_graph`), written next to it; hover highlights one.
 - **Slide 15 — routing map.** Pick From/To (any of 26 places, either floor); shortest path (Dijkstra) is

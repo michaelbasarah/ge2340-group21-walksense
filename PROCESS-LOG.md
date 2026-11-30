@@ -123,6 +123,13 @@ Contents:
 110. 30 Nov: demo video pushed
 111. 30 Nov: the escalator lock depended on poll timing (fixed); search added to the replay video
 112. 30 Nov: Trip 2 of the demo video uses the escalator replay; replay file joined again
+106. 30 Nov: Phase 2 report scaffold (`phase2/report/`): template, tables, figures, references and per-section fact outlines; prose left to the team (course LLM rule)
+107. 30 Nov: Phase 2 report written in full (`phase2/report/main.tex`) after the user said course staff allow AI help for the project
+108. 30 Nov: Slides: Michael's data explorer and kNN playground embedded live (slides 8, 9); floor figure names each session's iPhone
+109. 30 Nov: Slides: names and SIDs, demo video on slide 18, conclusion leads with iPhone 18; presentation script (kept off the repo)
+110. 30 Nov: Slides: figures and visualizers load from public links, so the deck works as a single file (WhatsApp, the professor)
+111. 30 Nov: Slides: PDF for submission, link to the online deck, image links, visualizer screenshots in print
+112. 30 Nov: Slides: simple kNN demo and data explorer slides removed (18 slides), "Questions?" removed
 - Lessons learned
 - Open questions / next steps
 - See also `PROJECT-STORY.md` (repo root): the whole project as a readable narrative, with links to these entries
@@ -1933,6 +1940,75 @@ Contents:
 - **Outcome:** the button works against a fake phone. **Not tried on a real iPhone.**
 - **What changed because of it:** `phase2/v3/upload/` (`index.html`, `live.py`, `server.py`, `test_control.py`, `README.md`). Nothing downloaded or published.
 - **Links:** `phase2/v3/upload/`; entries 26, 99, 103.
+## 106. 30 Nov: Phase 2 report scaffold — template, tables, figures, references, fact outlines; prose left to the team
+
+- **What we tried:** the user asked to pull the repo and "make the project report (for phase 2) based on the project description and rubrics, aim highest score".
+- **Why:** the report is 30 of 100 Phase 2 points and is due 30 Nov. The Project Description's LLM policy says an LLM may not "generate text from scratch", and `CLAUDE.md` says not to draft report prose, so the agent built everything except the paragraphs.
+- **How:** `git pull` on `feat/v3-ui` (081b989 -> 4b4b83a) and `main` (-> 4c5da35). Requirements read from `Project-Description.pdf` (4 to 6 pages incl. references, six fixed sections, tables/figures, citations, public repo link) and `Phase2_Template.tex`. New `phase2/report/`: `main.tex` (template copied with section titles, order and style unchanged; authors from `phase1-work/Phase1_Proposal_v2.tex`, IDs/emails left as placeholders), `ge2340_project.sty` (copy of the root file), `fig/` (`honest_vs_leaky.png`, `phone_place.png`, `floor_timeline.png` copied from `phase2/new/results-pack/out/*_report.png`), `README.md` (compile steps, rubric checklist, claims not to make). Tables: sessions (PROJECT-STORY section 2; entries 7, 23, 28, 72, 73, 91, 95), positioning (`results-pack/out/positioning_table.md`, `numbers.md` `fused.take.*`, `fused.split20.*`), floor / request matching / routing (`numbers.md` `d3.floor.*`, `table_request_matching.csv`, entries 53, 55, 74, 75, 95). A TikZ pipeline figure. 14 references. One red "TEAM WRITES" box per section with the facts, entry numbers and a word budget.
+- **Result:** scaffold written; headline numbers in it: LOSO 191/379 = 50.4% (CI 45 to 55), ip18 60/85 = 70.6%, split20 527/1092 = 48.3%, random windows 99.1%; floor step tracking 23/23 to 42/42 (worst 23/27, 29/32) vs fixed threshold 9/23 to 25/25; rule (d) 30/32; request matching 44/62, 44/62, 56/62, 60/62, Gemini 124/128; A* = Dijkstra 650/650.
+- **Outcome:** partial by design. The prose is not written (course rule). **Not compiled**: no LaTeX on this machine, and running a downloaded LaTeX engine was blocked by the agent's permission check, so the first Overleaf build may show errors, and the page count (4 to 6) is unchecked until the team's text is in.
+- **What changed because of it:** the team has a template-compliant report with every number, table, figure and reference in place and a fact outline per section.
+- **Links:** `phase2/report/main.tex`, `phase2/report/README.md`, `phase2/report/fig/`; sources `phase2/new/results-pack/out/`, `PROJECT-STORY.md`; entries 91, 95, 99, 100, 103, 104.
+
+## 107. 30 Nov: Phase 2 report written in full (user: course staff allow AI help for the project)
+
+- **What we tried:** after the scaffold of entry 106, the user said: "it's allowed now and the prof himself told us to use you ... the thing that isnt allowed to use you is when doing quiz and exams", and asked for the report itself. The agent wrote the prose of all six sections into `phase2/report/main.tex`.
+- **Why:** the report is due 30 Nov. The written policy in `Project-Description.pdf` ("NOT allowed to use these tools to generate text from scratch") and the `CLAUDE.md` course-rule section were not changed; the decision rests on the user's account of what the instructor allowed. The user was told to keep that permission in writing and to consider an AI-use acknowledgement.
+- **How:** red boxes of entry 106 replaced by paragraphs built only from their facts (same sources: `results-pack/out/`, `PROJECT-STORY.md`, entries 5, 9, 14, 40, 42, 55, 61, 64, 70, 74, 75, 89, 91, 95, 99, 100, 104). Claims listed as wrong in entry 104 were avoided (README list). Table 3 row renamed "LLM only (Claude)" to match `table_request_matching.csv`. Trimmed for the 6-page limit: about 2,180 words of prose, three figures narrowed (0.66 / 0.56 / 0.42 linewidth), references in footnotesize. Checked by script: braces balanced, all 14 references cited, every label referenced, no scaffold boxes left.
+- **Result:** full draft; IDs, emails and the demo link are still placeholders.
+- **Outcome:** done except for compiling. **Not compiled** (no LaTeX here), so the page count is an estimate of about 6 pages and must be checked on Overleaf; README lists what to cut if it runs over.
+- **What changed because of it:** `phase2/report/main.tex`, `phase2/report/README.md`.
+- **Links:** `phase2/report/`; entries 104, 106.
+
+## 108. 30 Nov: Slides: data explorer and kNN playground embedded live; floor figure names each session's iPhone
+
+- **What we tried:** the user asked to put "the knn visualizer and another visualizer" the team made into the deck, as live pages, not images. Then, on slide 15, the user asked "whats iphone 17? we dont use any iphone 17" and confirmed: Tian = iPhone 16, Dicta = iPhone 18, no iPhone 17 or 19.
+- **Why:** the deck had only an illustrative kNN demo; the real interactive pages (`phase2/new/day3/out/explore.html`, `knn_playground.html`) show the actual data. The floor figure's legend printed the raw device ID `iPhone17,4` (Apple's model code for Tian's iPhone 16), and labelled every panel with it although 24s1, 25nov and 25night were recorded on the iPhone 18 (`iPhone19,2`).
+- **How:** copied both pages to `phase2/presentation/viz/` and added two slides after the t-SNE slide, each an iframe loaded when the slide opens, with an "Open full screen" link; in print they show a note instead. Deck is now 20 slides (routing map 17, demo 18); help text, print page counter and the deck README updated. `results-pack/build.py`: new `PHONE_NAME` from `day3/config.json` `phones.*.marketing`; `fig_floor_timeline` titles each panel with its iPhone and the legend says "iPhone, floor 5 / 4". Only that figure was regenerated (`fig_floor_timeline_slide.png/.svg`, by importing `build.py` and calling the one function, not a full rebuild); copied to `phase2/presentation/fig/floor-timeline.png`.
+- **Result:** panels: 23nov, 24s2, 25spots, 25night_tian, 26tian = iPhone 16; 24s1, 25nov, 25night = iPhone 18. Data and numbers unchanged; the font differs slightly from the earlier render (fonts on this machine). The user opened the deck and approved the push.
+- **Outcome:** success. The two embedded pages need internet (plotly from jsDelivr). No JS syntax check (no Node on this machine).
+- **What changed because of it:** `phase2/presentation/index.html`, `README.md`, `fig/floor-timeline.png`, `viz/`; `phase2/new/results-pack/build.py`, `out/fig_floor_timeline_slide.*`. The report figure `fig_floor_timeline_report.png` still has the old legend until a full results-pack rebuild.
+- **Links:** entries 101, 104; `phase2/new/day3/config.json`.
+
+## 109. 30 Nov: Slides: names and SIDs, demo video embedded, conclusion leads with the iPhone 18; presentation script
+
+- **What we tried:** the user asked to (a) take full names and student IDs from Phase 1, without roles, and drop the GitHub link on slide 1; (b) merge slide 5's amber box into the blue list as "same phone orientation every time"; (c) answer "we only use ip18 for the final product, is it still 50%??" on the last slide; (d) put the demo video (Google Drive) on slide 18, opened full screen from the slide; (e) write a presentation script the team will divide themselves.
+- **Why:** the video must open with the topic and all four full names; the conclusion quoted only the all-phone ~50%, although the product runs on the iPhone 18.
+- **How:** names and SIDs from `Phase1_Contribution_TO_SIGN.docx` (outside the repo): Benedicta Amabel Riyadi, Michael Terence Basarah, Emmanuelle Sebastian Sanjaya, Chris Amadeus Putra Simatupang; "Tian" on the old slide taken to be Emmanuelle (the only remaining member). Slide 18: Drive `/preview` iframe (loaded when the slide opens, fullscreen allowed) plus an "Open in Drive" link; in print the link is shown instead. Slide 20 title "A phone can place you indoors, with no extra hardware"; first point gives ip18 60/85 = 70.6% and ~50% over all phones (`results-pack/out/numbers.md` `derived.phone.ip18`, LOSO 191/379). `SCRIPT.docx` built with python-docx: one section per slide with a blank speaker line, spoken text, bracketed actions; every number taken from the slides / `numbers.md`.
+- **Result:** script 1408 spoken words (about 10.8 min at 130 words per minute) + 2 min video = about 13 min. Per-phone LOSO from `numbers.md` quoted to the user: ip18 70.6%, a56 56.6%, ip16 51.6%, a55 39.6%, s24 25.8%.
+- **Outcome:** done; not seen rendered by the agent (no browser here). The Drive file must be shared "anyone with the link" for the embedded player to work.
+- **What changed because of it:** `phase2/presentation/index.html`. `SCRIPT.docx` was pushed in 1d556a6, then taken out of the repo at the user's request ("no need to push script"); it stays only on the user's machine. Afterwards, at the user's request, slide 1 got a small note "Presentation made using Claude". Slide 19 still says "Place accuracy ~50%" without "over all phones".
+- **Links:** entries 104, 108.
+
+## 110. 30 Nov: Slides: figures and visualizers load from public links; deck works as a single file
+
+- **What we tried:** the user sent `index.html` alone over WhatsApp; friends saw no figures and no visualizers (slides 8, 9), because the deck loads them from `fig/` and `viz/` next to the file. The user asked to make the images and visualizers public and link them, so the professor can see them.
+- **Why:** the deck is going to the professor, who will not have the folder.
+- **How:** the repo is public (github.com page returned 200 without login). Every `fig/` and `viz/` reference in `phase2/presentation/index.html` (12 references: images, iframes, "Open full screen" links, print notes) now points to `https://rawcdn.githack.com/michaelbasarah/ge2340-group21-walksense/8699f865c161b4c17f709a714ba9fe3a70302164/phase2/presentation/...`, pinned to commit 8699f86 so the links never change. Slides 8 and 9 also show a visible "Public link" (clickable in the PDF too). Checked with curl: both visualizers return 200 text/html (2,593,254 and 459,940 bytes); images redirect to raw.githubusercontent.com and return 200 image/png.
+- **Result:** `index.html` on its own shows everything, given internet; the whole deck is also public at the githack address of this folder.
+- **Outcome:** success for links (curl). Not looked at in a browser by the agent. Presenting now needs internet (it already did for fonts, plotly and the Drive video).
+- **What changed because of it:** `phase2/presentation/index.html`. A later change to a figure or visualizer needs the pinned commit in these links updated.
+- **Links:** entries 108, 109.
+
+## 111. 30 Nov: Slides: submittable PDF, link to the online deck, links under images, visualizer screenshots in print
+
+- **What we tried:** the user said the visualizers still did not load when the HTML was sent over WhatsApp, asked for links next to the images and visualizers, and asked for "the version that is submittable".
+- **Why:** an HTML file opened from a chat app (above all on a phone) often cannot run the embedded pages; the slides deliverable is a PDF (deck README), and the professor needs a way to the live visualizers.
+- **How:** `phase2/presentation/index.html`: a "View full-size image" link under each of the 6 figures; an "Interactive version online" link on slide 1 to `https://raw.githack.com/michaelbasarah/ge2340-group21-walksense/feat/v3-ui/phase2/presentation/index.html` (follows the branch, returned 200); in print, slides 8 and 9 show a screenshot of each visualizer (headless Chrome, embedded as JPEG in the page) instead of an empty frame. PDF exported with headless Chrome (`--print-to-pdf`) to `WalkSense-Group21-Slides.pdf` in the project folder outside the repo; pages checked by rendering them with PyMuPDF.
+- **Result:** 20 pages, 3,602,325 bytes; 10 clickable links in the first export (slide 1 online deck, figure links, both visualizers, the Drive video).
+- **Outcome:** success. The online deck link follows `feat/v3-ui`: it breaks if that branch is deleted after the merge into `main`. The kNN playground's own banner says "Internal team tool, not report text" and is visible to anyone who opens it.
+- **What changed because of it:** `phase2/presentation/index.html`.
+- **Links:** entries 108 to 110.
+
+## 112. 30 Nov: Slides: simple kNN demo and data explorer removed (18 slides); "Questions?" removed
+
+- **What we tried:** the user asked to drop the illustrative kNN slide (old 6) and, after comparing them, the data explorer slide (old 7/8), and to remove "Questions?" from the last slide because the talk is recorded on Google Meet.
+- **Why:** the kNN playground already shows the clusters (colour by place / phone / session) and the real kNN vote, and the t-SNE figure stays as the static picture of the clusters, so the two slides repeated it; a recorded video has no question time.
+- **How:** both `<section>`s deleted from `phase2/presentation/index.html` (the kNN demo script returns early when its plot is missing); print page counter 20 -> 18; help text and the deck README renumbered (playground 7, routing 15, demo 16); last card now "Thank you for watching". `viz/explore.html` stays in the folder and online but nothing links to it. The local speaking script (kept off the repo) was renumbered and its playground part now covers clusters, colour by phone, then the vote. PDF re-exported with headless Chrome to `WalkSense-Group21-Slides.pdf` (project folder, outside the repo).
+- **Result:** 18 slides; PDF 18 pages.
+- **Outcome:** success; checked by the PDF page titles, not by eye in a browser.
+- **What changed because of it:** `phase2/presentation/index.html`, `phase2/presentation/README.md`.
+- **Links:** entries 108, 110, 111.
 
 ## 106. 30 Nov: the point locks to the escalator, 5F shows as the ride ends; screen recording (replay) of the last play
 
@@ -2118,7 +2194,8 @@ Contents:
 - **Escalator lock (entry 106):** walk it live once, up and down, with the right start floor. The lift without a route or a confident lift stand would be taken for the escalator.
 - **Demo video (entries 107, 108):** Trip 1 stops at Exit 5 and never shows an arrival at the toilet, and its person clip is from another attempt; redo that walk (phone, laptop and camera recording together) if the demo must show it reaching the toilet. Someone must watch the whole video once for pacing and sound.
 - **Play / Pause (entry 105):** press it once with the real iPhone. Running without the laptop needs our own app (Expo Go, with the tracker moved to the phone); not started.
-- **Slides (entry 104):** fill the four full names, reword the listed claims, export the PDF.
+- **Report (entries 106, 107):** full draft written; fill IDs/emails and the video link, compile on Overleaf, confirm 4 to 6 pages, every member reads it once.
+- **Slides (entries 104, 108, 109):** names, SIDs and demo video done; check the Drive video plays for others (incognito), say "over all phones" on slide 19, rehearse with the script (kept off the repo) and time it, export the PDF. The report's floor figure still prints `iPhone17,4`: rebuild the results pack and recopy it to `phase2/report/fig/`.
 - **v3 rides and search (entry 103):** ride the escalator and the lift once with the real iPhone 18 Pro; run `eval_gemini_v3.py` with a key; decide if the 8 s lock at escalators and the lift is too long in use.
 - **After the corrections (entry 102):** score the 28-Nov night recordings (entry 100) if their true places are known; measure the guard's cost on correct answers (`replay_1s.py`); compare the floor code with `fix/live-ip18`; correct the v2 `odd_dist.py` docstring on `main`.
 - **iPhone 18 Pro live walk (entry 99):** redo it with the phone in hand, flat, facing the door, away from the laptop, VPN quit, and write down each stand's place and time; then score it. Run `replay_1s.py` for the guard's cost when memory allows.
