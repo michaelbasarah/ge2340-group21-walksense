@@ -66,3 +66,7 @@ phase2/report/*.aux
 phase2/report/*.log
 phase2/report/*.out
 phase2/report/*.synctex.gz
+
+# Kept local only (not public): the report source before grading, and the course's "do not distribute" project description
+phase2/report/
+Project-Description.pdf
