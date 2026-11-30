@@ -116,6 +116,7 @@ Contents:
 105. 30 Nov: Play / Pause button on the page (phyphox must stay in front); one-iPhone version checked, not built
 106. 30 Nov: Phase 2 report scaffold (`phase2/report/`): template, tables, figures, references and per-section fact outlines; prose left to the team (course LLM rule)
 107. 30 Nov: Phase 2 report written in full (`phase2/report/main.tex`) after the user said course staff allow AI help for the project
+108. 30 Nov: Slides: Michael's data explorer and kNN playground embedded live (slides 8, 9); floor figure names each session's iPhone
 - Lessons learned
 - Open questions / next steps
 - See also `PROJECT-STORY.md` (repo root): the whole project as a readable narrative, with links to these entries
@@ -1937,6 +1938,16 @@ Contents:
 - **What changed because of it:** `phase2/report/main.tex`, `phase2/report/README.md`.
 - **Links:** `phase2/report/`; entries 104, 106.
 
+## 108. 30 Nov: Slides: data explorer and kNN playground embedded live; floor figure names each session's iPhone
+
+- **What we tried:** the user asked to put "the knn visualizer and another visualizer" the team made into the deck, as live pages, not images. Then, on slide 15, the user asked "whats iphone 17? we dont use any iphone 17" and confirmed: Tian = iPhone 16, Dicta = iPhone 18, no iPhone 17 or 19.
+- **Why:** the deck had only an illustrative kNN demo; the real interactive pages (`phase2/new/day3/out/explore.html`, `knn_playground.html`) show the actual data. The floor figure's legend printed the raw device ID `iPhone17,4` (Apple's model code for Tian's iPhone 16), and labelled every panel with it although 24s1, 25nov and 25night were recorded on the iPhone 18 (`iPhone19,2`).
+- **How:** copied both pages to `phase2/presentation/viz/` and added two slides after the t-SNE slide, each an iframe loaded when the slide opens, with an "Open full screen" link; in print they show a note instead. Deck is now 20 slides (routing map 17, demo 18); help text, print page counter and the deck README updated. `results-pack/build.py`: new `PHONE_NAME` from `day3/config.json` `phones.*.marketing`; `fig_floor_timeline` titles each panel with its iPhone and the legend says "iPhone, floor 5 / 4". Only that figure was regenerated (`fig_floor_timeline_slide.png/.svg`, by importing `build.py` and calling the one function, not a full rebuild); copied to `phase2/presentation/fig/floor-timeline.png`.
+- **Result:** panels: 23nov, 24s2, 25spots, 25night_tian, 26tian = iPhone 16; 24s1, 25nov, 25night = iPhone 18. Data and numbers unchanged; the font differs slightly from the earlier render (fonts on this machine). The user opened the deck and approved the push.
+- **Outcome:** success. The two embedded pages need internet (plotly from jsDelivr). No JS syntax check (no Node on this machine).
+- **What changed because of it:** `phase2/presentation/index.html`, `README.md`, `fig/floor-timeline.png`, `viz/`; `phase2/new/results-pack/build.py`, `out/fig_floor_timeline_slide.*`. The report figure `fig_floor_timeline_report.png` still has the old legend until a full results-pack rebuild.
+- **Links:** entries 101, 104; `phase2/new/day3/config.json`.
+
 ## Lessons learned
 
 - **Same-recording splits give fake accuracy.** 94% (pilot) became 78% on later revisits and 18 to 24% on another day, for the same kind of features. Always report the honest split and label the leaky one as leaky.
@@ -2032,7 +2043,7 @@ Contents:
 
 - **Play / Pause (entry 105):** press it once with the real iPhone. Running without the laptop needs our own app (Expo Go, with the tracker moved to the phone); not started.
 - **Report (entries 106, 107):** full draft written; fill IDs/emails and the video link, compile on Overleaf, confirm 4 to 6 pages, every member reads it once.
-- **Slides (entry 104):** fill the four full names, reword the listed claims, export the PDF.
+- **Slides (entries 104, 108):** fill the four full names, reword the listed claims, embed the recorded demo video on slide 18, export the PDF. The report's floor figure still prints `iPhone17,4`: rebuild the results pack and recopy it to `phase2/report/fig/`.
 - **v3 rides and search (entry 103):** ride the escalator and the lift once with the real iPhone 18 Pro; run `eval_gemini_v3.py` with a key; decide if the 8 s lock at escalators and the lift is too long in use.
 - **After the corrections (entry 102):** score the 28-Nov night recordings (entry 100) if their true places are known; measure the guard's cost on correct answers (`replay_1s.py`); compare the floor code with `fix/live-ip18`; correct the v2 `odd_dist.py` docstring on `main`.
 - **iPhone 18 Pro live walk (entry 99):** redo it with the phone in hand, flat, facing the door, away from the laptop, VPN quit, and write down each stand's place and time; then score it. Run `replay_1s.py` for the guard's cost when memory allows.

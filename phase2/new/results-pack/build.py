@@ -46,6 +46,7 @@ ap.add_argument("--repo-root", help="read the sources from this checkout instead
 ap.add_argument("--config", default=str(HERE / "config.json"))
 ARGS = ap.parse_args()
 CFG = json.loads(Path(ARGS.config).read_text())
+PHONE_NAME = {k: v["marketing"].replace(" (user-confirmed)", "") for k, v in json.loads((Path(__file__).resolve().parent.parent / "day3" / "config.json").read_text()).get("phones", {}).items() if not k.startswith("_") and isinstance(v, dict) and "marketing" in v}   # iPhone17,4 -> iPhone 16 (user-confirmed names)
 PLACE_DISPLAY = {k: v for k, v in json.loads((Path(__file__).resolve().parent.parent / "day3" / "config.json").read_text()).get("place_display", {}).items() if not k.startswith("_")}   # display names only
 ROOT = Path(ARGS.repo_root).resolve() if ARGS.repo_root else (Path(ARGS.config).resolve().parent / CFG["repo_root"]).resolve()
 MISSING = []  # (what, why)
@@ -1021,12 +1022,12 @@ def fig_floor_timeline(fmt):
             sub = df[df.device == dev]
             for fl_, c in fcol.items():
                 ss = sub[sub.floor == fl_]
-                ax.scatter(ss.minute, ss.hpa, s=s["ms"] ** 2 * 0.9, color=c, marker=mk[di % 4], zorder=3, label=f"{dev}, floor {fl_}" if sid == list(fr)[0] else None)
+                ax.scatter(ss.minute, ss.hpa, s=s["ms"] ** 2 * 0.9, color=c, marker=mk[di % 4], zorder=3, label=f"iPhone, floor {fl_}" if sid == list(fr)[0] else None)
             w = sub[sub.wrong]
             ax.scatter(w.minute, w.hpa, s=s["ms"] ** 2 * 4, facecolors="none", edgecolors=OI["verm"], linewidths=s["lw"] * 1.3, zorder=4)
         sm = df[df.device.astype(str).str.startswith("SM-S9280")]
         ax.scatter(sm.minute, sm.hpa, s=s["ms"] ** 2 * 0.6, facecolors="none", edgecolors=OI["grey"], marker="o", zorder=2, label="S24 (barometer unreliable)" if sid == list(fr)[0] else None)
-        ax.set_title(f"{sid}" + (f": step tracking {st}" if st else ""), loc="left", fontsize=s["base"])
+        ax.set_title(f"{sid} ({', '.join(PHONE_NAME.get(d, d) for d in devs)})" + (f": step tracking {st}" if st else ""), loc="left", fontsize=s["base"])   # panel names its iPhone; sessions use different iPhones
         ax.set_ylabel("pressure (hPa)")
         ticks = ax.get_xticks()
         ax.set_xticks(ticks)
