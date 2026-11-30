@@ -120,6 +120,7 @@ Contents:
 109. 30 Nov: Slides: names and SIDs, demo video on slide 18, conclusion leads with iPhone 18; presentation script (kept off the repo)
 110. 30 Nov: Slides: figures and visualizers load from public links, so the deck works as a single file (WhatsApp, the professor)
 111. 30 Nov: Slides: PDF for submission, link to the online deck, image links, visualizer screenshots in print
+112. 30 Nov: Slides: simple kNN demo and data explorer slides removed (18 slides), "Questions?" removed
 - Lessons learned
 - Open questions / next steps
 - See also `PROJECT-STORY.md` (repo root): the whole project as a readable narrative, with links to these entries
@@ -1980,6 +1981,16 @@ Contents:
 - **Outcome:** success. The online deck link follows `feat/v3-ui`: it breaks if that branch is deleted after the merge into `main`. The kNN playground's own banner says "Internal team tool, not report text" and is visible to anyone who opens it.
 - **What changed because of it:** `phase2/presentation/index.html`.
 - **Links:** entries 108 to 110.
+
+## 112. 30 Nov: Slides: simple kNN demo and data explorer removed (18 slides); "Questions?" removed
+
+- **What we tried:** the user asked to drop the illustrative kNN slide (old 6) and, after comparing them, the data explorer slide (old 7/8), and to remove "Questions?" from the last slide because the talk is recorded on Google Meet.
+- **Why:** the kNN playground already shows the clusters (colour by place / phone / session) and the real kNN vote, and the t-SNE figure stays as the static picture of the clusters, so the two slides repeated it; a recorded video has no question time.
+- **How:** both `<section>`s deleted from `phase2/presentation/index.html` (the kNN demo script returns early when its plot is missing); print page counter 20 -> 18; help text and the deck README renumbered (playground 7, routing 15, demo 16); last card now "Thank you for watching". `viz/explore.html` stays in the folder and online but nothing links to it. The local speaking script (kept off the repo) was renumbered and its playground part now covers clusters, colour by phone, then the vote. PDF re-exported with headless Chrome to `WalkSense-Group21-Slides.pdf` (project folder, outside the repo).
+- **Result:** 18 slides; PDF 18 pages.
+- **Outcome:** success; checked by the PDF page titles, not by eye in a browser.
+- **What changed because of it:** `phase2/presentation/index.html`, `phase2/presentation/README.md`.
+- **Links:** entries 108, 110, 111.
 
 ## Lessons learned
 
