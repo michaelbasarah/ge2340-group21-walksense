@@ -1,0 +1,11 @@
+Slide 15 routing (code cut out of index.html) against the app's route.plan, standard mode, all ordered pairs of the 26 places (PROCESS-LOG 104). Same = same path and length within 0.15 m.
+-- before (081b989); the first 5 differences are shown
+canteen disabled_toilet_4F 36.7 38.5 ['5:canteen', '5:esca_down', '4:esca_down', '4:lt2b', '4:lt2a', '4:exit5_door', '4:disabled_toilet'] ['5:canteen', '5:exit5_door', '5:male_disabled_toilet', '5:lift_stairs5', '4:lift_stairs5', '4:disabled_toilet']
+canteen exit_5_4F 33.5 38.5 ['5:canteen', '5:esca_down', '4:esca_down', '4:lt2b', '4:lt2a', '4:exit5_door'] ['5:canteen', '5:esca_down', '4:esca_down', '4:lt2b', '4:lt2a', '4:exit5_door']
+canteen lt2a 29.2 34.2 ['5:canteen', '5:esca_down', '4:esca_down', '4:lt2b', '4:lt2a'] ['5:canteen', '5:esca_down', '4:esca_down', '4:lt2b', '4:lt2a']
+canteen lt2b 13.5 18.5 ['5:canteen', '5:esca_down', '4:esca_down', '4:lt2b'] ['5:canteen', '5:esca_down', '4:esca_down', '4:lt2b']
+canteen escalator_down_4F 8.1 13.1 ['5:canteen', '5:esca_down', '4:esca_down'] ['5:canteen', '5:esca_down', '4:esca_down']
+identical 303 of 650
+-- after
+lt1a y5302_back 65.3 65.3 ['4:lt1a', '4:lt1b', '4:esca_up', '5:esca_up', '5:esca_down', '5:exit5_door', '5:male_disabled_toilet', '5:lift_stairs5', '5:y5302_point2'] ['4:lt1a', '4:lt1b', '4:esca_up', '5:esca_up', '5:esca_down', '5:exit5_door', '5:male_disabled_toilet', '5:lift_stairs5', '5:y5401', '5:y5302_point2']
+identical 649 of 650

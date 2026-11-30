@@ -1,0 +1,276 @@
+{
+ "what": "Real floor changes on the iPhone 18 Pro replayed through the live code, pressure arriving late (PROCESS-LOG entry 103).",
+ "baro_lag_s": 3.3,
+ "plays": {
+  "20261128-231922.zip": {
+   "start_floor": 5,
+   "seconds": 459.5,
+   "floor_changes": [
+    {
+     "t": 56.4,
+     "from": 5,
+     "to": 4,
+     "mode": "walking",
+     "note": "pressure rose 0.44 hPa: moved down to 4F"
+    },
+    {
+     "t": 301.9,
+     "from": 4,
+     "to": 5,
+     "mode": "walking",
+     "note": "pressure fell 0.40 hPa: moved up to 5F"
+    }
+   ],
+   "rides": [
+    {
+     "start": 45.4,
+     "end": 54.0,
+     "hpa": 0.55,
+     "way": "down",
+     "switch_after_end_s": 2.4,
+     "switch_after_start_s": 11.0,
+     "right_way": true,
+     "ride_seen_after_start_s": 5.5,
+     "seconds_without_point": 0.0,
+     "drawn": [
+      "5F esca_down",
+      "5F dot",
+      "5F esca_down",
+      "4F esca_down",
+      "4F exit5_door",
+      "4F dot"
+     ]
+    },
+    {
+     "start": 288.9,
+     "end": 300.6,
+     "hpa": -0.55,
+     "way": "up",
+     "switch_after_end_s": 1.3,
+     "switch_after_start_s": 13.0,
+     "right_way": true,
+     "ride_seen_after_start_s": 6.6,
+     "seconds_without_point": 0.0,
+     "drawn": [
+      "4F gate",
+      "4F dot",
+      "4F gate",
+      "5F lift_stairs5",
+      "5F dot",
+      "5F lift_stairs5"
+     ]
+    }
+   ],
+   "riding_seconds": 12.0,
+   "locked_seconds": 23.0
+  },
+  "20261128-232733.zip": {
+   "start_floor": 5,
+   "seconds": 140.5,
+   "floor_changes": [
+    {
+     "t": 557.9,
+     "from": 5,
+     "to": 4,
+     "mode": "standing",
+     "note": "pressure rose 0.47 hPa: moved down to 4F"
+    }
+   ],
+   "rides": [
+    {
+     "start": 547.7,
+     "end": 555.2,
+     "hpa": 0.59,
+     "way": "down",
+     "switch_after_end_s": 2.7,
+     "switch_after_start_s": 10.2,
+     "right_way": true,
+     "ride_seen_after_start_s": 6.7,
+     "seconds_without_point": 0.0,
+     "drawn": [
+      "5F lift_stairs5",
+      "5F exit5_door",
+      "4F esca_down"
+     ]
+    }
+   ],
+   "riding_seconds": 3.5,
+   "locked_seconds": 47.0
+  },
+  "20261128-233055.zip": {
+   "start_floor": 4,
+   "seconds": 337.0,
+   "floor_changes": [
+    {
+     "t": 909.2,
+     "from": 4,
+     "to": 5,
+     "mode": "walking",
+     "note": "pressure fell 0.42 hPa: moved up to 5F"
+    }
+   ],
+   "rides": [
+    {
+     "start": 896.0,
+     "end": 907.7,
+     "hpa": -0.55,
+     "way": "up",
+     "switch_after_end_s": 1.5,
+     "switch_after_start_s": 13.2,
+     "right_way": true,
+     "ride_seen_after_start_s": 6.7,
+     "seconds_without_point": 0.0,
+     "drawn": [
+      "4F dot",
+      "4F lt1b",
+      "5F esca_up"
+     ]
+    }
+   ],
+   "riding_seconds": 6.5,
+   "locked_seconds": 30.0
+  },
+  "michael_27nov_full_1830": {
+   "start_floor": 5,
+   "seconds": 1170.0,
+   "floor_changes": [
+    {
+     "t": 719.4,
+     "from": 5,
+     "to": 4,
+     "mode": "walking",
+     "note": "pressure rose 0.42 hPa: moved down to 4F"
+    },
+    {
+     "t": 833.4,
+     "from": 4,
+     "to": 5,
+     "mode": "walking",
+     "note": "pressure fell 0.40 hPa: moved up to 5F"
+    },
+    {
+     "t": 999.9,
+     "from": 5,
+     "to": 4,
+     "mode": "standing",
+     "note": "pressure rose 0.41 hPa: moved down to 4F"
+    },
+    {
+     "t": 1110.9,
+     "from": 4,
+     "to": 5,
+     "mode": "walking",
+     "note": "pressure fell 0.41 hPa: moved up to 5F"
+    }
+   ],
+   "rides": [
+    {
+     "start": 703.9,
+     "end": 717.8,
+     "hpa": 0.55,
+     "way": "down",
+     "switch_after_end_s": 1.6,
+     "switch_after_start_s": 15.5,
+     "right_way": true,
+     "ride_seen_after_start_s": 5.5,
+     "seconds_without_point": 0.0,
+     "drawn": [
+      "5F dot",
+      "5F sr9",
+      "5F dot",
+      "5F sr9",
+      "4F esca_down"
+     ]
+    },
+    {
+     "start": 818.2,
+     "end": 831.0,
+     "hpa": -0.5,
+     "way": "up",
+     "switch_after_end_s": 2.4,
+     "switch_after_start_s": 15.2,
+     "right_way": true,
+     "ride_seen_after_start_s": 5.7,
+     "seconds_without_point": 0.0,
+     "drawn": [
+      "4F dot",
+      "4F lt1b",
+      "4F gate",
+      "4F dot",
+      "4F gate",
+      "4F lt1b",
+      "5F esca_up"
+     ]
+    },
+    {
+     "start": 985.8,
+     "end": 998.6,
+     "hpa": 0.51,
+     "way": "down",
+     "switch_after_end_s": 1.3,
+     "switch_after_start_s": 14.1,
+     "right_way": true,
+     "ride_seen_after_start_s": 5.6,
+     "seconds_without_point": 0.0,
+     "drawn": [
+      "5F dot",
+      "5F lift_stairs5",
+      "4F lift_stairs5"
+     ]
+    },
+    {
+     "start": 1094.7,
+     "end": 1109.7,
+     "hpa": -0.56,
+     "way": "up",
+     "switch_after_end_s": 1.2,
+     "switch_after_start_s": 16.2,
+     "right_way": true,
+     "ride_seen_after_start_s": 5.7,
+     "seconds_without_point": 0.0,
+     "drawn": [
+      "4F esca_up",
+      "4F dot",
+      "4F gate",
+      "4F esca_up",
+      "5F esca_up"
+     ]
+    }
+   ],
+   "riding_seconds": 38.5,
+   "locked_seconds": 259.0
+  },
+  "20261128-231419.zip": {
+   "start_floor": 5,
+   "seconds": 182.0,
+   "floor_changes": [],
+   "rides": [],
+   "riding_seconds": 0.0,
+   "locked_seconds": 27.0
+  },
+  "20261128-231758.zip": {
+   "start_floor": 5,
+   "seconds": 34.0,
+   "floor_changes": [],
+   "rides": [],
+   "riding_seconds": 0.0,
+   "locked_seconds": 21.0
+  },
+  "20261128-233037.zip": {
+   "start_floor": 5,
+   "seconds": 12.0,
+   "floor_changes": [],
+   "rides": [],
+   "riding_seconds": 0.0,
+   "locked_seconds": 0.0
+  },
+  "20261128-233743.zip": {
+   "start_floor": 5,
+   "seconds": 99.5,
+   "floor_changes": [],
+   "rides": [],
+   "riding_seconds": 0.0,
+   "locked_seconds": 0.0
+  }
+ }
+}

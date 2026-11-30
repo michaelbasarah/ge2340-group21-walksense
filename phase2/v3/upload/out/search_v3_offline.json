@@ -1,0 +1,487 @@
+{
+ "what": "The app's search (prompt v3-near, entry 103) on the 128 team queries and the 20 near queries.",
+ "prompt": "v3-near",
+ "mode": "offline",
+ "start": "canteen",
+ "all": "96/128",
+ "dev": "46/66",
+ "test": "50/62",
+ "answered_by": {
+  "fuzzy": 11,
+  "keyword": 75,
+  "none": 42
+ },
+ "near": "19/20",
+ "wrong": [
+  {
+   "id": "q012",
+   "split": "test",
+   "query": "pintu keluar",
+   "expected": "entrance_exit",
+   "got": "exit_5",
+   "method": "keyword",
+   "ok": false
+  },
+  {
+   "id": "q026",
+   "split": "dev",
+   "query": "I need somewhere to focus for a few hours",
+   "expected": "sr9",
+   "got": null,
+   "method": "none",
+   "ok": false
+  },
+  {
+   "id": "q027",
+   "split": "dev",
+   "query": "grab a bite",
+   "expected": "canteen",
+   "got": null,
+   "method": "none",
+   "ok": false
+  },
+  {
+   "id": "q028",
+   "split": "dev",
+   "query": "I'm thirsty",
+   "expected": "canteen",
+   "got": null,
+   "method": "none",
+   "ok": false
+  },
+  {
+   "id": "q030",
+   "split": "dev",
+   "query": "where do I go for my class",
+   "expected": "tag:lecture",
+   "got": "y5302",
+   "method": "keyword",
+   "ok": false
+  },
+  {
+   "id": "q033",
+   "split": "dev",
+   "query": "I need to wash my hands",
+   "expected": "tag:toilet",
+   "got": null,
+   "method": "none",
+   "ok": false
+  },
+  {
+   "id": "q036",
+   "split": "dev",
+   "query": "how do I get to the floor below",
+   "expected": "tag:vertical",
+   "got": null,
+   "method": "none",
+   "ok": false
+  },
+  {
+   "id": "q037",
+   "split": "test",
+   "query": "somewhere to book for a group discussion",
+   "expected": "sr9",
+   "got": null,
+   "method": "none",
+   "ok": false
+  },
+  {
+   "id": "q038",
+   "split": "test",
+   "query": "I want to leave campus",
+   "expected": "tag:exit",
+   "got": null,
+   "method": "none",
+   "ok": false
+  },
+  {
+   "id": "q040",
+   "split": "test",
+   "query": "take me home",
+   "expected": "tag:exit",
+   "got": null,
+   "method": "none",
+   "ok": false
+  },
+  {
+   "id": "q046",
+   "split": "test",
+   "query": "step-free way to the other floor",
+   "expected": "lift_stairs|lift_stairs_4F",
+   "got": null,
+   "method": "none",
+   "ok": false
+  },
+  {
+   "id": "q051",
+   "split": "test",
+   "query": "toilet for people with disabilities",
+   "expected": "disabled_toilet|disabled_toilet_4F",
+   "got": "male_toilet",
+   "method": "keyword",
+   "ok": false
+  },
+  {
+   "id": "q054",
+   "split": "dev",
+   "query": "lecure theater 2b",
+   "expected": "lt2b",
+   "got": "lt2a",
+   "method": "fuzzy",
+   "ok": false
+  },
+  {
+   "id": "q058",
+   "split": "dev",
+   "query": "lecture theatre 1 b",
+   "expected": "lt1b",
+   "got": "lt2a",
+   "method": "keyword",
+   "ok": false
+  },
+  {
+   "id": "q061",
+   "split": "test",
+   "query": "wher can i eet",
+   "expected": "canteen",
+   "got": null,
+   "method": "none",
+   "ok": false
+  },
+  {
+   "id": "q063",
+   "split": "dev",
+   "query": "washrom femail",
+   "expected": "female_toilet",
+   "got": "male_toilet",
+   "method": "fuzzy",
+   "ok": false
+  },
+  {
+   "id": "q068",
+   "split": "dev",
+   "query": "sr 9",
+   "expected": "sr9",
+   "got": null,
+   "method": "none",
+   "ok": false
+  },
+  {
+   "id": "q084",
+   "split": "dev",
+   "query": "ke lantai bawah gimana",
+   "expected": "tag:vertical",
+   "got": null,
+   "method": "none",
+   "ok": false
+  },
+  {
+   "id": "q085",
+   "split": "dev",
+   "query": "我想食嘢",
+   "expected": "canteen",
+   "got": null,
+   "method": "none",
+   "ok": false
+  },
+  {
+   "id": "q086",
+   "split": "dev",
+   "query": "廁所喺邊度",
+   "expected": "tag:toilet",
+   "got": null,
+   "method": "none",
+   "ok": false
+  },
+  {
+   "id": "q089",
+   "split": "test",
+   "query": "邊度可以讀書",
+   "expected": "sr9",
+   "got": null,
+   "method": "none",
+   "ok": false
+  },
+  {
+   "id": "q090",
+   "split": "dev",
+   "query": "I wanna sik faan",
+   "expected": "canteen",
+   "got": null,
+   "method": "none",
+   "ok": false
+  },
+  {
+   "id": "q091",
+   "split": "dev",
+   "query": "返屋企點行",
+   "expected": "tag:exit",
+   "got": null,
+   "method": "none",
+   "ok": false
+  },
+  {
+   "id": "q092",
+   "split": "dev",
+   "query": "電梯喺邊",
+   "expected": "tag:vertical",
+   "got": null,
+   "method": "none",
+   "ok": false
+  },
+  {
+   "id": "q098",
+   "split": "dev",
+   "query": "lecture theatre 3a",
+   "expected": "NONE",
+   "got": "lt2a",
+   "method": "keyword",
+   "ok": false
+  },
+  {
+   "id": "q099",
+   "split": "dev",
+   "query": "study room 12",
+   "expected": "NONE",
+   "got": "sr9",
+   "method": "keyword",
+   "ok": false
+  },
+  {
+   "id": "q105",
+   "split": "dev",
+   "query": "toilet on floor 6",
+   "expected": "NONE",
+   "got": "male_toilet",
+   "method": "keyword",
+   "ok": false
+  },
+  {
+   "id": "q113",
+   "split": "test",
+   "query": "lecture theatre 3b",
+   "expected": "NONE",
+   "got": "lt2a",
+   "method": "keyword",
+   "ok": false
+  },
+  {
+   "id": "q118",
+   "split": "dev",
+   "query": "escalator going up from the lower floor",
+   "expected": "escalator_up_4F",
+   "got": "escalator_down_4F",
+   "method": "keyword",
+   "ok": false
+  },
+  {
+   "id": "q120",
+   "split": "test",
+   "query": "exit 10 on floor 4",
+   "expected": "exit_10_4F",
+   "got": "exit_10",
+   "method": "keyword",
+   "ok": false
+  },
+  {
+   "id": "q126",
+   "split": "test",
+   "query": "the Y5 studio ending in 401",
+   "expected": "y5401",
+   "got": "y5302",
+   "method": "keyword",
+   "ok": false
+  },
+  {
+   "id": "q128",
+   "split": "test",
+   "query": "point 2 behind Y5302",
+   "expected": "y5302_back",
+   "got": "y5302",
+   "method": "keyword",
+   "ok": false
+  }
+ ],
+ "near_rows": [
+  {
+   "id": "n01",
+   "query": "a classroom near the male toilet",
+   "kind": "classroom",
+   "near": "male_toilet",
+   "got_kind": "classroom",
+   "got_near": "male_toilet",
+   "ok": true
+  },
+  {
+   "id": "n02",
+   "query": "a classroom near LT1",
+   "kind": "classroom",
+   "near": "lt1a|lt1b",
+   "got_kind": "classroom",
+   "got_near": "lt1a",
+   "ok": true
+  },
+  {
+   "id": "n03",
+   "query": "an exit near LT1A",
+   "kind": "exit",
+   "near": "lt1a",
+   "got_kind": "exit",
+   "got_near": "lt1a",
+   "ok": true
+  },
+  {
+   "id": "n04",
+   "query": "an exit near the canteen",
+   "kind": "exit",
+   "near": "canteen",
+   "got_kind": "exit",
+   "got_near": "canteen",
+   "ok": true
+  },
+  {
+   "id": "n05",
+   "query": "toilet near the gate",
+   "kind": "toilet",
+   "near": "entrance_exit",
+   "got_kind": "toilet",
+   "got_near": "entrance_exit",
+   "ok": true
+  },
+  {
+   "id": "n06",
+   "query": "toilet next to lecture theatre 2b",
+   "kind": "toilet",
+   "near": "lt2b",
+   "got_kind": "toilet",
+   "got_near": "lt2b",
+   "ok": true
+  },
+  {
+   "id": "n07",
+   "query": "is there a lift close to Y5-401",
+   "kind": "lift",
+   "near": "y5401",
+   "got_kind": "lift",
+   "got_near": "y5401",
+   "ok": true
+  },
+  {
+   "id": "n08",
+   "query": "escalator next to y4502",
+   "kind": "escalator",
+   "near": "y4502",
+   "got_kind": "escalator",
+   "got_near": "y4502",
+   "ok": true
+  },
+  {
+   "id": "n09",
+   "query": "somewhere quiet to study near the canteen",
+   "kind": "study",
+   "near": "canteen",
+   "got_kind": "study",
+   "got_near": "canteen",
+   "ok": true
+  },
+  {
+   "id": "n10",
+   "query": "food near the study rooms",
+   "kind": "food",
+   "near": "sr9",
+   "got_kind": "food",
+   "got_near": "sr9",
+   "ok": true
+  },
+  {
+   "id": "n11",
+   "query": "kelas deket toilet cowo",
+   "kind": "classroom",
+   "near": "male_toilet",
+   "got_kind": "classroom",
+   "got_near": "male_toilet",
+   "ok": true
+  },
+  {
+   "id": "n12",
+   "query": "toilet deket kantin",
+   "kind": "toilet",
+   "near": "canteen",
+   "got_kind": "toilet",
+   "got_near": "canteen",
+   "ok": true
+  },
+  {
+   "id": "n13",
+   "query": "pintu keluar sebelah lt2a",
+   "kind": "exit",
+   "near": "lt2a",
+   "got_kind": "exit",
+   "got_near": "lt2a",
+   "ok": true
+  },
+  {
+   "id": "n14",
+   "query": "which exit is nearest to y5202",
+   "kind": "exit",
+   "near": "y5202",
+   "got_kind": "NONE",
+   "got_near": "NONE",
+   "ok": false
+  },
+  {
+   "id": "n15",
+   "query": "nearest toilet",
+   "kind": "NONE",
+   "near": "NONE",
+   "got_kind": "NONE",
+   "got_near": "NONE",
+   "ok": true
+  },
+  {
+   "id": "n16",
+   "query": "I'm near the canteen, where is the toilet",
+   "kind": "NONE",
+   "near": "NONE",
+   "got_kind": "NONE",
+   "got_near": "NONE",
+   "ok": true
+  },
+  {
+   "id": "n17",
+   "query": "aku di dekat kantin, toilet dimana",
+   "kind": "NONE",
+   "near": "NONE",
+   "got_kind": "NONE",
+   "got_near": "NONE",
+   "ok": true
+  },
+  {
+   "id": "n18",
+   "query": "is there a 7-eleven nearby",
+   "kind": "NONE",
+   "near": "NONE",
+   "got_kind": "NONE",
+   "got_near": "NONE",
+   "ok": true
+  },
+  {
+   "id": "n19",
+   "query": "a cafe near the library",
+   "kind": "NONE",
+   "near": "NONE",
+   "got_kind": "NONE",
+   "got_near": "NONE",
+   "ok": true
+  },
+  {
+   "id": "n20",
+   "query": "take me to the room near here",
+   "kind": "NONE",
+   "near": "NONE",
+   "got_kind": "NONE",
+   "got_near": "NONE",
+   "ok": true
+  }
+ ]
+}

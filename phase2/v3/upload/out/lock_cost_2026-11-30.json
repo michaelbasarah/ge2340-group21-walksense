@@ -1,0 +1,60 @@
+{
+ "what": "Does the ride lock / pressure watch cost anything on ordinary stops? (PROCESS-LOG entry 103)",
+ "sessions": {
+  "sesi1": {
+   "n_stops": 27,
+   "found": 27,
+   "floor": 27,
+   "top1": 20,
+   "first_top1": 17,
+   "top3": 22,
+   "lit": 22,
+   "lit_right": 17,
+   "extra_stops": 27
+  },
+  "25nov": {
+   "n_stops": 26,
+   "found": 26,
+   "floor": 26,
+   "top1": 21,
+   "first_top1": 23,
+   "top3": 21,
+   "lit": 24,
+   "lit_right": 19,
+   "extra_stops": 31
+  },
+  "25night": {
+   "n_stops": 32,
+   "found": 32,
+   "floor": 29,
+   "top1": 19,
+   "first_top1": 23,
+   "top3": 27,
+   "lit": 20,
+   "lit_right": 16,
+   "extra_stops": 24
+  },
+  "27nov": {
+   "n_stops": 11,
+   "found": 11,
+   "floor": 11,
+   "top1": 4,
+   "first_top1": 4,
+   "top3": 9,
+   "lit": 8,
+   "lit_right": 3,
+   "extra_stops": 0
+  }
+ },
+ "total": {
+  "n_stops": 96,
+  "found": 96,
+  "floor": 93,
+  "top1": 64,
+  "first_top1": 67,
+  "top3": 79,
+  "lit": 74,
+  "lit_right": 55,
+  "extra_stops": 82
+ }
+}

@@ -1,0 +1,120 @@
+== 20261130-115003.zip start 4F, route connector [esca_up], pressure 3.3 s late; time | mode | floor | lit | top | riding | locked | point | note | dot
+  0.0 | waiting | 4 | None | None | None | False | None |  | None
+  0.5 | walking | 4 | None | None | None | False | None |  | None
+  3.5 | stop | 4 | None | ('lt1a', 1.0) | None | False | None | checking the floor (waiting for pressure) | None
+  6.0 | stop | 4 | lt1a | ('lt1a', 1.0) | None | False | {'floor': 4, 'place': 'lt1a', 'guess': False} | checking the floor (waiting for pressure) | None
+  7.0 | stop | 4 | lt1a | ('lt1a', 1.0) | None | False | {'floor': 4, 'place': 'lt1a', 'guess': False} |  | None
+ 19.5 | walking | 4 | lt1a | None | None | False | {'floor': 4, 'place': 'lt1a', 'guess': False} |  | exit10_door
+ 22.0 | stop | 4 | None | ('lt1a', 1.0) | None | False | {'floor': 4, 'place': 'lt1a', 'guess': False} | checking the floor (waiting for pressure) | None
+ 24.5 | stop | 4 | lt1a | ('lt1a', 1.0) | None | False | {'floor': 4, 'place': 'lt1a', 'guess': False} | checking the floor (waiting for pressure) | None
+ 25.5 | stop | 4 | lt1a | ('lt1a', 1.0) | None | False | {'floor': 4, 'place': 'lt1a', 'guess': False} |  | None
+ 28.5 | walking | 4 | lt1a | None | None | False | {'floor': 4, 'place': 'lt1a', 'guess': False} |  | lt1b
+ 42.0 | walking | 4 | lt1a | None | None | False | {'floor': 4, 'place': 'lt1a', 'guess': False} |  | esca_up
+ 49.5 | stop | 4 | None | ('lt2b', 1.0) | None | True | {'floor': 4, 'place': 'esca_up', 'guess': False} | checking the floor (waiting for pressure) | None
+ 52.0 | stop | 4 | None | ('lt2b', 1.0) | None | True | {'floor': 4, 'place': 'esca_up', 'guess': False} |  | None
+ 53.0 | stop | 4 | None | ('gate', 0.5) | None | True | {'floor': 4, 'place': 'esca_up', 'guess': False} |  | None
+ 55.0 | stop | 4 | None | ('gate', 0.667) | None | True | {'floor': 4, 'place': 'esca_up', 'guess': False} |  | None
+ 56.5 | stop | 4 | None | ('gate', 0.667) | up | True | {'floor': 4, 'place': 'esca_up', 'guess': False} |  | None
+ 65.0 | walking | 5 | None | None | None | False | {'floor': 5, 'place': 'esca_up', 'guess': True} | pressure fell 0.43 hPa: moved up to 5F | None
+ 74.0 | stop | 5 | None | ('canteen', 1.0) | None | False | {'floor': 5, 'place': 'esca_up', 'guess': True} | checking the floor (waiting for pressure) | None
+ 76.5 | stop | 5 | canteen | ('canteen', 1.0) | None | False | {'floor': 5, 'place': 'canteen', 'guess': False} |  | None
+ 77.5 | walking | 5 | canteen | None | None | False | {'floor': 5, 'place': 'canteen', 'guess': False} |  | exit10_door
+ 78.0 | walking | 5 | canteen | None | None | False | {'floor': 5, 'place': 'canteen', 'guess': False} |  | esca_up
+ 78.5 | walking | 5 | canteen | None | None | False | {'floor': 5, 'place': 'canteen', 'guess': False} |  | esca_down
+== 20261130-115003.zip start 4F, route connector [], pressure 3.3 s late; time | mode | floor | lit | top | riding | locked | point | note | dot
+  0.0 | waiting | 4 | None | None | None | False | None |  | None
+  0.5 | walking | 4 | None | None | None | False | None |  | None
+  3.5 | stop | 4 | None | ('lt1a', 1.0) | None | False | None | checking the floor (waiting for pressure) | None
+  6.0 | stop | 4 | lt1a | ('lt1a', 1.0) | None | False | {'floor': 4, 'place': 'lt1a', 'guess': False} | checking the floor (waiting for pressure) | None
+  7.0 | stop | 4 | lt1a | ('lt1a', 1.0) | None | False | {'floor': 4, 'place': 'lt1a', 'guess': False} |  | None
+ 19.5 | walking | 4 | lt1a | None | None | False | {'floor': 4, 'place': 'lt1a', 'guess': False} |  | exit10_door
+ 22.0 | stop | 4 | None | ('lt1a', 1.0) | None | False | {'floor': 4, 'place': 'lt1a', 'guess': False} | checking the floor (waiting for pressure) | None
+ 24.5 | stop | 4 | lt1a | ('lt1a', 1.0) | None | False | {'floor': 4, 'place': 'lt1a', 'guess': False} | checking the floor (waiting for pressure) | None
+ 25.5 | stop | 4 | lt1a | ('lt1a', 1.0) | None | False | {'floor': 4, 'place': 'lt1a', 'guess': False} |  | None
+ 28.5 | walking | 4 | lt1a | None | None | False | {'floor': 4, 'place': 'lt1a', 'guess': False} |  | lt1b
+ 42.0 | walking | 4 | lt1a | None | None | False | {'floor': 4, 'place': 'lt1a', 'guess': False} |  | esca_up
+ 49.5 | stop | 4 | None | ('lt2b', 1.0) | None | False | {'floor': 4, 'place': 'lt1a', 'guess': False} | checking the floor (waiting for pressure) | None
+ 52.0 | stop | 4 | lt2b | ('lt2b', 1.0) | None | False | {'floor': 4, 'place': 'lt2b', 'guess': False} |  | None
+ 53.0 | stop | 4 | None | ('gate', 0.5) | None | False | {'floor': 4, 'place': 'lt2b', 'guess': False} |  | None
+ 55.0 | stop | 4 | None | ('gate', 0.667) | None | False | {'floor': 4, 'place': 'lt2b', 'guess': False} |  | None
+ 56.5 | stop | 4 | None | ('gate', 0.667) | up | True | {'floor': 4, 'place': 'esca_up', 'guess': False} |  | None
+ 65.0 | walking | 5 | None | None | None | False | {'floor': 5, 'place': 'esca_up', 'guess': True} | pressure fell 0.43 hPa: moved up to 5F | None
+ 74.0 | stop | 5 | None | ('canteen', 1.0) | None | False | {'floor': 5, 'place': 'esca_up', 'guess': True} | checking the floor (waiting for pressure) | None
+ 76.5 | stop | 5 | canteen | ('canteen', 1.0) | None | False | {'floor': 5, 'place': 'canteen', 'guess': False} |  | None
+ 77.5 | walking | 5 | canteen | None | None | False | {'floor': 5, 'place': 'canteen', 'guess': False} |  | exit10_door
+ 78.0 | walking | 5 | canteen | None | None | False | {'floor': 5, 'place': 'canteen', 'guess': False} |  | esca_up
+ 78.5 | walking | 5 | canteen | None | None | False | {'floor': 5, 'place': 'canteen', 'guess': False} |  | esca_down
+== before (081b989)
+  0.0 | waiting | 4 | None | None | None | None | None |  | None
+  0.5 | walking | 4 | None | None | None | None | None |  | None
+  3.5 | stop | 4 | None | ('lt1a', 1.0) | None | None | None | checking the floor (waiting for pressure) | None
+  6.0 | stop | 4 | lt1a | ('lt1a', 1.0) | None | None | None | checking the floor (waiting for pressure) | None
+  7.0 | stop | 4 | lt1a | ('lt1a', 1.0) | None | None | None |  | None
+ 19.5 | walking | 4 | lt1a | None | None | None | None |  | exit10_door
+ 22.0 | stop | 4 | None | ('lt1a', 1.0) | None | None | None | checking the floor (waiting for pressure) | None
+ 24.5 | stop | 4 | lt1a | ('lt1a', 1.0) | None | None | None | checking the floor (waiting for pressure) | None
+ 25.5 | stop | 4 | lt1a | ('lt1a', 1.0) | None | None | None |  | None
+ 28.5 | walking | 4 | lt1a | None | None | None | None |  | lt1b
+ 42.0 | walking | 4 | lt1a | None | None | None | None |  | esca_up
+ 49.5 | stop | 4 | None | ('lt2b', 1.0) | None | None | None | checking the floor (waiting for pressure) | None
+ 52.0 | stop | 4 | lt2b | ('lt2b', 1.0) | None | None | None |  | None
+ 53.0 | stop | 4 | None | ('gate', 0.5) | None | None | None |  | None
+ 55.0 | stop | 4 | None | ('gate', 0.667) | None | None | None |  | None
+ 57.0 | stop | 4 | None | ('gate', 0.5) | None | None | None |  | None
+ 59.0 | stop | 4 | None | ('lt2b', 0.6) | None | None | None |  | None
+ 61.0 | stop | 4 | None | ('lt2b', 0.5) | None | None | None |  | None
+ 63.0 | stop | 4 | None | ('lt2b', 0.429) | None | None | None |  | None
+ 65.0 | walking | 4 | None | None | None | None | None |  | lt2a
+ 71.5 | walking | 5 | None | None | None | None | None | pressure fell 0.58 hPa: moved up to 5F | None
+ 74.0 | stop | 5 | None | ('canteen', 1.0) | None | None | None | checking the floor (waiting for pressure) | None
+ 76.5 | stop | 5 | canteen | ('canteen', 1.0) | None | None | None |  | None
+ 77.5 | walking | 5 | canteen | None | None | None | None |  | exit10_door
+ 78.0 | walking | 5 | canteen | None | None | None | None |  | esca_up
+ 78.5 | walking | 5 | canteen | None | None | None | None |  | esca_down
+== entry 103 code alone (620e041)
+  0.0 | waiting | 4 | None | None | None | False | None |  | None
+  0.5 | walking | 4 | None | None | None | False | None |  | None
+  3.5 | stop | 4 | None | ('lt1a', 1.0) | None | False | None | checking the floor (waiting for pressure) | None
+  6.0 | stop | 4 | lt1a | ('lt1a', 1.0) | None | False | {'floor': 4, 'place': 'lt1a', 'guess': False} | checking the floor (waiting for pressure) | None
+  7.0 | stop | 4 | lt1a | ('lt1a', 1.0) | None | False | {'floor': 4, 'place': 'lt1a', 'guess': False} |  | None
+ 19.5 | walking | 4 | lt1a | None | None | False | {'floor': 4, 'place': 'lt1a', 'guess': False} |  | exit10_door
+ 22.0 | stop | 4 | None | ('lt1a', 1.0) | None | False | {'floor': 4, 'place': 'lt1a', 'guess': False} | checking the floor (waiting for pressure) | None
+ 24.5 | stop | 4 | lt1a | ('lt1a', 1.0) | None | False | {'floor': 4, 'place': 'lt1a', 'guess': False} | checking the floor (waiting for pressure) | None
+ 25.5 | stop | 4 | lt1a | ('lt1a', 1.0) | None | False | {'floor': 4, 'place': 'lt1a', 'guess': False} |  | None
+ 28.5 | walking | 4 | lt1a | None | None | False | {'floor': 4, 'place': 'lt1a', 'guess': False} |  | lt1b
+ 42.0 | walking | 4 | lt1a | None | None | False | {'floor': 4, 'place': 'lt1a', 'guess': False} |  | esca_up
+ 49.5 | stop | 4 | None | ('lt2b', 1.0) | None | False | {'floor': 4, 'place': 'lt1a', 'guess': False} | checking the floor (waiting for pressure) | None
+ 52.0 | stop | 4 | lt2b | ('lt2b', 1.0) | None | False | {'floor': 4, 'place': 'lt2b', 'guess': False} |  | None
+ 53.0 | stop | 4 | None | ('gate', 0.5) | None | False | {'floor': 4, 'place': 'lt2b', 'guess': False} |  | None
+ 55.0 | stop | 4 | None | ('gate', 0.667) | None | False | {'floor': 4, 'place': 'lt2b', 'guess': False} |  | None
+ 56.5 | stop | 4 | None | ('gate', 0.667) | up | True | {'floor': 4, 'place': 'lt2b', 'guess': False} |  | None
+ 65.0 | walking | 5 | None | None | None | False | {'floor': 5, 'place': 'esca_up', 'guess': True} | pressure fell 0.43 hPa: moved up to 5F | None
+ 74.0 | stop | 5 | None | ('canteen', 1.0) | None | False | {'floor': 5, 'place': 'esca_up', 'guess': True} | checking the floor (waiting for pressure) | None
+ 76.5 | stop | 5 | canteen | ('canteen', 1.0) | None | False | {'floor': 5, 'place': 'canteen', 'guess': False} |  | None
+ 77.5 | walking | 5 | canteen | None | None | False | {'floor': 5, 'place': 'canteen', 'guess': False} |  | exit10_door
+ 78.0 | walking | 5 | canteen | None | None | False | {'floor': 5, 'place': 'canteen', 'guess': False} |  | esca_up
+ 78.5 | walking | 5 | canteen | None | None | False | {'floor': 5, 'place': 'canteen', 'guess': False} |  | esca_down
+== every recording, no route; only rides are listed
+20261128-231922.zip start 5F, 458s, p 1020.03..1020.67: 51s 5F down esca_down; 56s 4F - esca_down?; 296s 4F up esca_up; 302s 5F - esca_up?
+20261128-232733.zip start 5F, 598s, p 1020.01..1020.67: 554s 5F down esca_down; 558s 4F - esca_down?
+20261128-233055.zip start 4F, 946s, p 1019.95..1020.59: 902s 4F up esca_up; 909s 5F - esca_up?
+20261130-104858.zip start 4F, 274s, p 1019.50..1019.75: no ride
+20261130-104858.zip start 5F, 274s, p 1019.50..1019.75: no ride
+20261130-112443.zip start 4F, 19s, p 1019.42..1019.43: no ride
+20261130-112443.zip start 5F, 19s, p 1019.42..1019.43: no ride
+20261130-112522.zip start 4F, 102s, p 1019.43..1019.47: no ride
+20261130-112522.zip start 5F, 102s, p 1019.43..1019.47: no ride
+20261130-112711.zip start 4F, 128s, p 1019.45..1019.46: no ride
+20261130-112711.zip start 5F, 128s, p 1019.45..1019.46: no ride
+20261130-113551.zip start 4F, 108s, p 1019.37..1019.44: no ride
+20261130-113551.zip start 5F, 108s, p 1019.37..1019.44: no ride
+20261130-113758.zip start 4F, 130s, p 1019.37..1019.38: no ride
+20261130-113758.zip start 5F, 130s, p 1019.37..1019.38: no ride
+20261130-113913.zip start 4F, 173s, p 1019.35..1019.37: no ride
+20261130-113913.zip start 5F, 173s, p 1019.35..1019.37: no ride
+20261130-114612.zip start 4F, 161s, p 1019.80..1019.86: no ride
+20261130-114612.zip start 5F, 161s, p 1019.80..1019.86: no ride
+20261130-114901.zip start 4F, 22s, p 1019.77..1019.78: no ride
+20261130-114901.zip start 5F, 22s, p 1019.77..1019.78: no ride
+20261130-115003.zip start 4F, 80s, p 1019.13..1019.78: 56s 4F up esca_up; 65s 5F - esca_up?
+20261130-115003.zip start 5F, 80s, p 1019.13..1019.78: 56s 5F up canteen; 70s 5F - canteen

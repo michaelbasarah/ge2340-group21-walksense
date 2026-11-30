@@ -1,0 +1,21 @@
+id,query,kind,near
+n01,a classroom near the male toilet,classroom,male_toilet
+n02,a classroom near LT1,classroom,lt1a|lt1b
+n03,an exit near LT1A,exit,lt1a
+n04,an exit near the canteen,exit,canteen
+n05,toilet near the gate,toilet,entrance_exit
+n06,toilet next to lecture theatre 2b,toilet,lt2b
+n07,is there a lift close to Y5-401,lift,y5401
+n08,escalator next to y4502,escalator,y4502
+n09,somewhere quiet to study near the canteen,study,canteen
+n10,food near the study rooms,food,sr9
+n11,kelas deket toilet cowo,classroom,male_toilet
+n12,toilet deket kantin,toilet,canteen
+n13,pintu keluar sebelah lt2a,exit,lt2a
+n14,which exit is nearest to y5202,exit,y5202
+n15,nearest toilet,NONE,NONE
+n16,"I'm near the canteen, where is the toilet",NONE,NONE
+n17,"aku di dekat kantin, toilet dimana",NONE,NONE
+n18,is there a 7-eleven nearby,NONE,NONE
+n19,a cafe near the library,NONE,NONE
+n20,take me to the room near here,NONE,NONE

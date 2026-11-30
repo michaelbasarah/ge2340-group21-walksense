@@ -108,6 +108,21 @@ Contents:
 97. 28 Nov: the new app moved to phase2/v2/upload; phase2/new/upload back to main e642d0b
 99. 28 Nov: iPhone 18 Pro live trial: phyphox-restart bug froze every play after the first (fixed), phone held unlike training, not-sure guard, uploads list stands
 102. 30 Nov: corrections to entries 95, 96 and 99 (cause not proven, circular place match, guard changed after seeing the trial)
+98. 28 Nov: v3 app (new UI + smarter search) on top of v2; live-walk trial blocked by the laptop VPN; handoff
+99. 28 Nov: iPhone 18 Pro live trial: phyphox-restart bug froze every play after the first (fixed), phone held unlike training, not-sure guard, uploads list stands
+100. 29 Nov: the 28-Nov late-night iPhone 18 Pro re-run replays clean through the live code: floor 5<->4 tracked, 0 "not sure"; 7 recordings committed
+101. 29 Nov: Phase 2 presentation deck (`phase2/presentation/`) — HTML slides, visualization-led, 3 interactive viz + our analysis figures; handoff notes for the team
+102. 30 Nov: corrections to entries 95, 96 and 99 (cause not proven, circular place match, guard changed after seeing the trial)
+103. 30 Nov: v3: faster floor switch, point locked while riding, step and map switch with the floor, "near" search fixed (recordings only, Gemini not called)
+104. 30 Nov: slide deck polished (layout, figures, PDF, route map); wording unchanged, wrong claims listed for the team
+105. 30 Nov: Play / Pause button on the page (phyphox must stay in front); one-iPhone version checked, not built
+106. 30 Nov: the point locks to the escalator, 5F shows as the ride ends; screen recording (replay) of the last play
+107. 30 Nov: demo video, two live trips with the person, the app and phyphox in one frame
+108. 30 Nov: demo video, second cut: Trip 1 ends at Exit 5, same redrawn sensor panel in both trips
+109. 30 Nov: the app of entry 106 becomes phase2/v4/upload (branch feat/v4-ui)
+110. 30 Nov: demo video pushed
+111. 30 Nov: the escalator lock depended on poll timing (fixed); search added to the replay video
+112. 30 Nov: Trip 2 of the demo video uses the escalator replay; replay file joined again
 - Lessons learned
 - Open questions / next steps
 - See also `PROJECT-STORY.md` (repo root): the whole project as a readable narrative, with links to these entries
@@ -1751,6 +1766,19 @@ Contents:
 ## 99. 28 Nov: why the iPhone 18 Pro live trial got every place wrong: a phyphox-restart bug (fixed), phone held unlike training, uploads read as one stop; "not sure" guard
 
 *(Numbered 99 because entry 98 is on branch `feat/v3-ui`, not yet on main.)*
+## 98. 28 Nov: v3 app (new UI + smarter search) on top of v2; live-walk trial blocked by the laptop VPN; handoff
+
+- **What we tried:** Dicta reworked the upload app's front-end and search, then attempted a live walk on her iPhone 18 (iPhone19,2). When the live test stalled, she asked to push everything to a new folder (so it does not overlap v2) for a teammate to fix/test, including the trial recordings and notes.
+- **Why:** the UI/search work is worth keeping and the live walk needs a laptop without a forced VPN; a separate folder avoids clashing with the v2 restructure (entry 97).
+- **How:** `phase2/v3/upload/` = a copy of `phase2/v2/upload/` with our `index.html` and `search.py`; everything else (`walksense.py`, `live.py`, `server.py`, `map/`, tests) is v2 unchanged (screenshots / recordings / uploads dropped). Shared, **additive** changes: `phase2/new/routing/route.py` gains `LECTURES` + `nearest_door()` (LT1/LT2 = one room with two doors, route to the nearest door); `phase2/request-matching/destinations.csv` gains `classroom`/`class` aliases on the Y-rooms. `search.py` adds `lecture_query()` (LT1 / "classroom 1" / "lecture hall 1" / "kelas 1" -> nearest door) and a map-context Gemini prompt (`_near_map`, `_ask_prompt_map`, `ASK_SYSTEM_MAP`) so "a &lt;kind&gt; near &lt;landmark&gt;" (e.g. "classroom near male toilet" -> Y5-302) is answered from each place's graph neighbours. UI is cosmetic only (liquid-glass, Space Grotesk + Inter, vanilla-tilt, iOS sliding toggles, a 5F/4F floor capsule, a resize splitter, a walking-guide line, wheel zoom); external CDNs (Google Fonts, vanilla-tilt) degrade offline. The v2 live-mode tweaks (place at 1 s, floor note) and the v2 `ROUTING` path are folded into v3. A repo-root `.env` with a free Gemini key is set (gitignored).
+- **Result:** v3 server runs with the new `27nov` data and serves the new UI; "classroom 1" from the gate -> Lecture Theatre 1 (door `lt1a`), from the escalator -> door `lt1b`; "classroom near male toilet" -> Y5-302 (4/5 on near-landmark samples; the free Gemini model sometimes returns the wrong kind). **Live walk: the app worked** (connected and processed ~5 min of real sensor data, with floor + place guesses) but the laptop's **VPN (ProtonVPN / "ProTUN") blocked the phone** (`WinError 10013` reaching `http://172.20.10.1`, confirmed ~6 times: VPN on = unreachable, off = connects). The VPN auto-reconnects and "Allow LAN connections" is paid, so the feed froze repeatedly; fully quitting the VPN app, or upload mode, is the workaround. Place guesses also wandered among nearby 5F rooms (magnetic-fingerprint limit, not a bug).
+- **Outcome:** partial. UI + search done and runnable; the live walk is NOT completed (VPN, not code). Handed to a teammate with the four phyphox recordings of the trial.
+- **What changed because of it:** `phase2/v3/` holds the app, a handoff note and the trial recordings; shared `route.py` / `destinations.csv` gain additive features v2 can ignore.
+- **Links:** `phase2/v3/upload/`, `phase2/v3/HANDOFF.md`, `phase2/v3/live-trial-2026-11-28/recordings/` (4 phyphox ZIPs + README), `phase2/new/routing/route.py` (`nearest_door`), `phase2/request-matching/destinations.csv`; entries 95, 96, 97.
+
+## 99. 28 Nov: why the iPhone 18 Pro live trial got every place wrong: a phyphox-restart bug (fixed), phone held unlike training, uploads read as one stop; "not sure" guard
+
+*(Same entry as on main, commit `6bc72dd`. On this branch the same fix is also in `phase2/v3/upload/`: every changed file copied from v2, since v3's copies were identical to v2's at `1a73f02`, except `index.html`, where the stands list and the guard note were added by hand. `test_live.py` in v3: OK, 215.2 s.)*
 
 - **What we tried:** the user tested the iPhone 18 Pro (iPhone19,2) live and by upload in the v3 app: "it cannot detect where the position is at, it is wrong for all tests". They asked to find out why first, to make sure the iPhone 18 model trains on iPhone 18 data only, and to retest. Test data = the 4 live recordings of 28 Nov (`phase2/v3/live-trial-2026-11-28/recordings/`, entry 98). Truth from the user, from memory: 17:39 + 17:46 = canteen entrance -> Exit 10; 17:55 = the study room, staying; 18:02 = study room <-> Y5302 back and forth.
 - **Why:** the app had to be fixed before the demo; the cause was not known.
@@ -1796,6 +1824,29 @@ Contents:
 ## 102. 30 Nov: corrections to entries 95, 96 and 99
 
 - **What we tried:** rechecked the claims in entries 95, 96 and 99 after pulling entries 100 and 101. Entries 98, 100 and 101 are on branch `feat/v3-ui`, where this entry is commit `b5aefa2`.
+## 100. 29 Nov: the 28-Nov late-night iPhone 18 Pro re-run replays clean through the live code — floor 5<->4 tracked, 0 "not sure"
+
+- **What we tried:** Dicta re-ran the live walk late on 28 Nov on her iPhone 18 Pro (iPhone19,2) after the entry-99 fixes and with the laptop VPN off (the entry-98 blocker), and reported it worked. The 7 phyphox plays the server saved (`phase2/v3/upload/recordings/`, 23:14-23:39 HKT) sat in the gitignored upload folder and were not in git. We preserved them and replayed them through the current live code to confirm the pipeline runs end to end without the phone.
+- **Why:** `phase2/v3/upload/recordings/` is gitignored (phone/test uploads stay local), so a good trial would be lost; a teammate (and the demo) needs to reproduce it from the repo alone.
+- **How:** copied the 7 ZIPs to `phase2/v3/live-trial-2026-11-28/recordings-night/` (same place as the afternoon trial of entry 98, a new sibling folder; not gitignored, added normally) with a README. New `phase2/v3/upload/replay_night.py` streams each play through the current `live.stands()` (one fresh `LiveTracker`, device `iPhone19,2`, start floor 5, 0.5 s steps) exactly as the app's `Upload a recording` does, and writes `out/trial_2026-11-28-night.json`. Ground truth per stand was not written down this run, so this is a functional replay (floor + place + lit produced), not a scored-accuracy run.
+- **Result** (`out/trial_2026-11-28-night.json`): all 7 plays load and produce stands — **55 stands total, 41 lit, 0 flagged "not sure"** (`odd_dist` 22.941 uT, entry 99). Per play: `231419` 10 stands / 9 lit (floor-5 loop y5302->sr9->y5202->exit10->canteen->lift_stairs5), `231758` 3 / 2 (lift_stairs5->y5401->y5302), `231922` 23 / 17 (floor 5 -> **floor 4** esca_down/exit5_door, through y4502/lt2b/lt1b/lt1a/gate, back **up to floor 5** at esca_up), `232733` 7 / 4 (floor 5 -> floor 4 exit10_door at the end), `233037` 1 / 1 (male_toilet), `233055` 8 / 5 (female_toilet/sr9/y5202), `233743` 3 / 3 (y5302/y5202/female_toilet). The barometer caught both floor changes in `231922` live.
+- **Outcome:** success (functional). The re-run reproduces from the repo without the phone; the floor tracker followed a real 5->4->5 walk and nothing was flagged "not sure", the opposite of the afternoon trial (entry 99: 4 of 6 flagged on the play where the phone lay on the laptop). It is not an accuracy number: no per-stand truth was recorded, and the magnetic fingerprint still wanders among nearby rooms (entries 98, 99). For scored numbers use the recorded sessions (`live.py check`), not this walk.
+- **What changed because of it:** the clean late-night trial is in the repo (`recordings-night/` + README) and regenerable with one command, so the demo can be shown from the recordings if the live phone link fails again.
+- **Links:** `phase2/v3/live-trial-2026-11-28/recordings-night/` (7 phyphox ZIPs + README), `phase2/v3/upload/replay_night.py`, `phase2/v3/upload/out/trial_2026-11-28-night.json`; entries 98, 99.
+
+## 101. 29 Nov: Phase 2 presentation deck — HTML slides, visualization-led, committed for the team to continue
+
+- **What we tried:** build the Phase 2 presentation as a self-contained HTML deck (for live screen-share in the Zoom recording and to embed our own visualizations), then push it to the repo so a teammate can keep editing. Requested: visualization-led, not a text deck; include the visualizations we made and add interactive ones.
+- **Why:** slides are a graded deliverable (20 pts, PDF) and the video (20 pts) shows slides + a live demo; the team needed a shared, editable starting point with the real figures and numbers already in place.
+- **How:** `phase2/presentation/index.html` — one file (HTML+CSS+JS), dark 16:9 "instrument" theme, keyboard nav, print-to-PDF CSS (one slide per page), 18 slides following the report sections. Embeds 7 analysis figures copied from `phase2/new/results-pack/out/` and `phase2/new/day3/out/` into `fig/`. Three **interactive** visualizations built in-page: (1) a kNN classifier demo (illustrative synthetic 2D, deterministic); (2) a neighbour graph drawn on the real floor plan with each place sized/coloured by its real self-match % read from `fig_knn_neighbour_graph`; (3) a routing map from the real corridor graph — `phase2/v3/upload/map/floorplan.json` trimmed into `geo.json` (14+12 places, 18+13 edges, 3 inter-floor links) and routed with Dijkstra. All quoted numbers come from `PROJECT-STORY.md` / this log (honest LOSO 191/379 = 50.4%, ip18 60/85 = 70.6%, chance 3.8%, Gemini 124/128, A* 650/650, floor 26/26 & 42/42, rule (d) 20/32->30/32, Wi-Fi ~10%). `README.md` (present/export/sources) and `SESSION-NOTES.md` (handoff: decisions + open items) added.
+- **Result:** deck opens in any browser and exports to PDF; three interactive panels (kNN demo, neighbour graph, routing map) run client-side with no dependencies beyond Google Fonts. Script checked for bracket balance and valid inlined JSON (no JS runtime check available in this environment — not visually previewed here).
+- **Outcome:** draft deck delivered and committed for the team to continue. Open items (in `SESSION-NOTES.md`): fill the four members' full names + roles on slide 1 (required at the video start); decide live screen-share vs embedding the demo video (slide 16); optionally embed `phase2/map-ui/dist/Wayfind.html`; rewrite the slide copy in our own words (course LLM rule); export the final PDF.
+- **What changed because of it:** the repo now carries an editable Phase 2 slide deck with our real figures + interactive viz, plus a handoff note.
+- **Links:** `phase2/presentation/index.html`, `phase2/presentation/README.md`, `phase2/presentation/SESSION-NOTES.md`, `phase2/presentation/geo.json`, `phase2/presentation/fig/`; sources `phase2/new/results-pack/out/`, `phase2/new/day3/out/`, `phase2/v3/upload/map/floorplan.json`; entries 91, 100.
+
+## 102. 30 Nov: corrections to entries 95, 96 and 99
+
+- **What we tried:** rechecked the claims in entries 95, 96 and 99 after pulling entries 100 and 101.
 - **Why:** some claims were stronger than the evidence, and two were false.
 - **How:** reread the outputs and scripts. A rerun was not possible: Windows Smart App Control blocked the venv's Python (30 Nov). The old entries are left as written.
 - **Result (corrections):**
@@ -1803,15 +1854,173 @@ Contents:
   2. **Entry 99, "where the phone faced the trained way, the place matched".** Withdrawn as circular: the stands were chosen using the model's answers and the same magnetic field. By the user's account 17:46 was canteen -> Exit 10, but the model lit sr9, esca_down, y5302 (3 times) and sr9 there (`out/trial_2026-11-28.json`). The model may be wrong there. The statement that 17:55 and 18:02 are swapped rests partly on the same model.
   3. **Entry 99, phone lying on a surface or next to a magnet.** A guess, not confirmed by the user. The stillness comparison used windows of different lengths, and the vertical-field range is of whole-stop medians, so it is not the limit of the 2 s training windows.
   4. **Entry 99, guard.** Not fixed before the trial was seen: the distance measure was changed (scaled units to uT) because 18:02 was not flagged. The trial flags, 18:02 included, are not evidence for the guard, and its cost on correct answers is unmeasured. The same false sentence in the `odd_dist.py` docstring is corrected here in v2 (text only); the v3 copy was corrected in `b5aefa2`.
+  4. **Entry 99, guard.** Not fixed before the trial was seen: the distance measure was changed (scaled units to uT) because 18:02 was not flagged. The trial flags, 18:02 included, are not evidence for the guard, and its cost on correct answers is unmeasured. The same false sentence in the `odd_dist.py` docstring is corrected here in v3 (text only); the v2 copy is on `main` and is not changed by this commit.
   5. **Entry 99, sources.** The heading, stillness and field figures came from one-off checks with no output file, against the rule in `CLAUDE.md`. Do not quote them.
   6. **Entry 95.** The backup it lists, `out/live_checks_2026-11-27_before-entry95.json`, was deleted before the commit and is not in the repo. It was a copy of `live_checks.json`, which was not rerun.
   7. **Entry 96.** Branch `fix/live-ip18` (`81a4985`, 27 Nov, unmerged) already worked on the late pressure; its commit message reports 4 real rides. It was not checked first, and the walking floor switch was not tested on those rides.
 - **Outcome:** failure of checking, corrected. The code stays as it is; the explanations above should not be quoted in the report or slides.
 - **What changed because of it:** this entry, the withdrawn mark in "Lessons learned", the open questions, and the v2 `odd_dist.py` docstring. No code behaviour and no output file changed; no test was run.
 - **Links:** `phase2/v2/upload/odd_dist.py`, `out/trial_2026-11-28.json`, `replay_trial.py`; branch `fix/live-ip18`; entries 95, 96, 99, 100.
+- **What changed because of it:** this entry, the withdrawn mark in "Lessons learned", the open questions, and the v3 `odd_dist.py` docstring. No code behaviour and no output file changed; no test was run.
+- **Links:** `phase2/v3/upload/odd_dist.py`, `out/trial_2026-11-28.json`, `replay_trial.py`; branch `fix/live-ip18`; entries 95, 96, 99, 100.
+
+## 103. 30 Nov: v3: floor switch on every update, point locked while riding, step and map switch with the floor, "near" search fixed
+
+- **What we tried:** the user asked to improve the LLM search, switch the step as soon as the floor changes, lock the point when going up or down until the next point is confident (a few seconds to detect), and refresh as soon as 4F is detected. v3 only (`feat/v3-ui`).
+- **Why:** the floor switched late, the drawn place hopped or vanished during a ride, the map and the next step stayed on the old floor, and "near" questions were answered from the wrong place.
+- **How:**
+  - **Runtime:** Smart App Control blocks the old venv's Python. With the user's OK, pandas and matplotlib (and their small dependencies) were installed into a separate folder for the user's Python 3.14.6 (numpy 2.5.4, scikit-learn 1.9.1). Before any edit, `eval_27nov.py` gave a file byte-identical to the committed one.
+  - **Baseline first:** `replay_rides.py` and `replay_lock_cost.py` run on the unedited code (`out/rides_2026-11-30_before.json`, `out/lock_cost_2026-11-30_before.json`). Rides: 4 in the 28-Nov night plays and the 4 of Michael's 27-Nov capture (read from `origin/fix/live-ip18`), pressure 3.3 s late.
+  - **Tracker** (`live.py`, `walksense.py`): `Session.watch_pressure` ported from Michael's `fix/live-ip18` (`81a4985`), on every update; it replaces `_walk_floor`, which ran only while walking and needed a 5 s median for 5 s. Riding = the 3 s median moved over 0.08 hPa against the 3 s before (Michael's limit). Point lock, arrival guess, fresh stand, `floor_seq`.
+  - **Server / page:** `search.arrival` (connector end on the new floor), `tracked_place` uses the tracker's point, `index.html` follows `floor_seq`, polls every 0.5 s, drops late replies.
+  - **Search** (`search.py`): prompt `v3-near`, `nearest_near`, offline near words. `match.py` unchanged.
+- **Result:**
+  - **Floor switch after the end of the ride** (before -> after): 20261128-231922 down 5.4 -> 2.4 s (after its start 14.0 -> 11.0 s); 20261128-231922 up 12.3 -> 1.3 s (after its start 24.0 -> 13.0 s); 20261128-232733 down 9.7 -> 2.7 s (after its start 17.2 -> 10.2 s); 20261128-233055 up 8.0 -> 1.5 s (after its start 19.7 -> 13.2 s); michael_27nov_fu down 7.6 -> 1.6 s (after its start 21.5 -> 15.5 s); michael_27nov_fu up 8.9 -> 2.4 s (after its start 21.7 -> 15.2 s); michael_27nov_fu down 0.3 -> 1.3 s (after its start 13.1 -> 14.1 s); michael_27nov_fu up 7.7 -> 1.2 s (after its start 22.7 -> 16.2 s). All 8 the right way. The ride is seen 5.5 to 6.7 s after it starts. The 4 plays without a ride: no switch and no ride state.
+  - **Seconds without any point** around the 8 rides: 9.5 -> 0.0.
+  - **Held-out stops** (96, `out/lock_cost_2026-11-30.json`): identical before and after: floor 93, top-1 64, top-3 79, lit 74 with 55 right. This does not measure the lock on the drawn point. Locked time: 20261128-231922 23.0 of 459.5 s; 20261128-232733 47.0 of 140.5 s; 20261128-233055 30.0 of 337.0 s; michael_27nov_full_1830 259.0 of 1170.0 s; 20261128-231419 27.0 of 182.0 s; 20261128-231758 21.0 of 34.0 s; 20261128-233037 0.0 of 12.0 s; 20261128-233743 0.0 of 99.5 s (standing at the lift or escalator itself counts as locked).
+  - **Page** (`out/page_ride_check_2026-11-30.txt`, headless Chrome, fake phone, 231922 down): point held on the escalator until 4F, then map, arrival point, route and next step switch in one step, with From = Canteen and From = Current location; no page errors.
+  - **Search, no Gemini:** offline 96/128 from the Canteen (dev 46/66, test 50/62); on every one of the 128 queries the answer is the same as before, from 3 starts (`out/search_v3_vs_b5aefa2.txt`). Near queries offline 19/20 (`near_queries.csv`, written by the same agent as the rule, so not an independent test); the miss ("which exit is nearest to y5202") is left as it is.
+  - **Tests:** test_walksense, test_live, test_live_ride (new) and test_search: 64 OK (332.9 s). The new ride tests fail on the old tracker.
+- **Outcome:** done on recordings; **not tried on a real phone, and Gemini was not called** (no key on this laptop), so there is no Gemini accuracy for `v3-near`. Failures on the way (the numbers in (2) and (5), of intermediate code, were seen on the console only; their files were overwritten by the final runs):
+  - (1) The plan's bar "every ride switches earlier" is **missed by one of 8**: Michael's third ride went from 0.3 to 1.3 s after its end. Not tuned away.
+  - (2) The first version lost 5 of 93 held-out floor answers (93 -> 88): after a switch the stand's first part stayed as a phantom stop on the old floor. Fixed in the tracker; the scorer is unchanged.
+  - (3) "I'm on 4F" wiped the fresh-stand mark (found by a new test).
+  - (4) `test_live` failed (first guess 2.5 s against 2 s): after a switch the fresh stand needs 1 s plus one poll, and a poll there is about 2.5 phone seconds (`out/first_guess_2026-11-30.txt`). The bound of that one stop now follows the poll; `test_live_ride` pins 1.5 s at the real 0.5 s polling. Before, the guess at 1 s was for the wrong floor.
+  - (5) In the first page check the dot replaced the locked point for 5 s before the ride was visible, and the old step stayed for 0.7 s. Both fixed.
+  - (6) `test_search` had one failure before any edit: the stale cache key `v2` since entry 98.
+  - (7) The plan's table quoted one-off numbers about 1 s off in places; the file's numbers above replace them.
+- **What we found on the way:**
+  - The app threw away correct Gemini answers: with a faked reply y5302 for "a classroom near the male toilet" the app answered male_toilet, because the toilet rule ran after Gemini. The 124/128 (entry 75) is prompt v1; `v2-map` was never scored.
+  - **Entry 100:** each night play was replayed from 5F, but 232733 ends on 4F and 233055 starts with a ride up (pressure falls). So 233037 and the start of 233055 were probably on 4F and compared with 5F places. `out/trial_2026-11-28-night.json` is left as it is.
+  - The place right after the ride is as uncertain as before: in 231922 the model lights Exit 5 3 s after arriving (truth not known).
+- **What changed because of it:** see How. `check_gemini_fromto.py` still writes the old `v2` cache key (stale since entry 98, not touched).
+- **Links:** `phase2/v3/upload/`: `live.py`, `walksense.py`, `server.py`, `search.py`, `index.html`, `replay_rides.py`, `replay_lock_cost.py`, `eval_gemini_v3.py`, `near_queries.csv`, `test_live_ride.py`, `test_live.py`, `test_search.py`, `out/`; branch `fix/live-ip18` (`81a4985`); entries 96, 98, 99, 100, 102.
+
+## 104. 30 Nov: slide deck polished (layout, figures, PDF, route map); wording not changed, wrong claims listed
+
+- **What we tried:** the user asked to polish the HTML slides of entry 101 for the presentation.
+- **Why:** nobody had looked at them rendered (entry 101). In a browser the footer dots covered the group name, the arrows covered the page number, figures used about half the slide, the kNN dots were stretched, and labels overlapped on the maps.
+- **How:** headless Chrome pictures of all 18 slides at 1600x900, overflow checks also at 1920x1080, 1440x900, 1280x720 and 1024x768, keyboard and mouse checks, PDF export looked at as pages. Only layout, code and pictures were edited (`phase2/presentation/index.html`). A word-by-word comparison shows the slide text unchanged except the removed slide numbers 01 to 17 (one off from the page number) and the small 5F / 4F badges.
+- **Result:**
+  - Larger figures and text, one footer (section and page), page numbers in the PDF, key help hidden until H, doctype and charset added (the file had neither). The title shows our two floors with the Canteen to LT1A route; slide 16 shows a real app screenshot (a replay, not a live walk) in place of a play button that did nothing.
+  - **Slide 15 route bug:** the map let people go down the up escalator and added 5 m or 8 m per floor change. Same path and length as the app: 303 of 650 pairs before, 649 after; the other one is a tie of equal length (`route_check_2026-11-30.txt`).
+  - **Slide 10:** all 26 percentages match `day3/out/fused_window_predictions.csv`. The code drew 40% for a place without a number (none was missing); it now draws nothing.
+  - PDF: 18 pages; the old print rules printed the text smaller than on screen (fixed). In the PDF the interactive slides are still pictures.
+- **Outcome:** done; the PDF is not in the repo because slide 1 still has `<full name>` placeholders. Fonts come from Google Fonts (other fonts offline). Not checked: Firefox, Safari, Zoom itself.
+- **What we found: claims that do not match our files (for the team to reword, course rule; not changed):**
+  - Slide 5 "Seven field days": 7 sessions on 6 dates (25 Nov twice); 27 Nov is not listed (entries 95 to 97).
+  - Slide 9 "honest ... by recording": the figure on slide 8 calls by-recording "partly leaky". "They agree around ~50%" leaves out the honest bars of 18% to 46% and 77%, 78% in the same figure.
+  - Slide 11 "a clean diagonal, most of the loss is phone-to-phone": the same-phone figure is 13/26 exact (50%), no better than 50.4% over all phones. "Floors don't get confused": 374 of 4550 windows (8.2%) go to the wrong floor, 15.8% of the mistakes (`fused_window_predictions.csv`, no barometer on every phone); in the right figure the barometer gives the floor.
+  - Slide 12 "iPhones lead": ip18 60/85, A56 30/53, ip16 63/122, A55 21/53, S24 17/66 (`fused_sample_predictions.csv`), so A56 is above ip16. "One Samsung's magnetometer dragged its column down": the bad A56 night is not in these 379 recordings. "Toilets blur": male toilet is 10/14, second best on 5F; "lecture-theatre doors score high": LT1A is 4/12.
+  - Slide 13 "a clean step marks every floor change, 26/26, 42/42": the same figure shows 23/27 and 29/32.
+  - Slide 16 "55 stops named": 55 stands found, 41 lit, no truth written down (entry 100). "A full walk ... live": 7 recordings replayed later, each started on 5F, which was probably wrong for two (entry 103).
+  - Slides 17 and 18 "language and routing are solved", "floor reliable": 124/128 is prompt v1; the app's prompt is not scored (entry 103). Slide 10 "the ~50% ceiling": it is a result, not a limit.
+- **What changed because of it:** the deck, its README, two new pictures.
+- **Links:** `phase2/presentation/` (`index.html`, `README.md`, `fig/tsne-crop.png`, `fig/app-live.jpg`, `route_check_2026-11-30.txt`); entries 91, 100, 101, 103.
+
+## 105. 30 Nov: Play / Pause button on the page; running everything on one iPhone checked and not built
+
+- **What we tried:** the user asked to use the app on the phone without the laptop, and for a play / pause in the app that runs phyphox.
+- **Why:** they expected phyphox to pause when they switch to the browser.
+- **How:** read the source code of phyphox-ios and of Expo's sensor package; added the button (`index.html`), `POST /api/control` (`server.py`), `Phyphox.control` (`live.py`) and `test_control.py` (fake phyphox with its paused clock). Clicked in headless Chrome against that fake phone at 320, 390, 768 and 1280 px.
+- **Result:**
+  - **They were right:** phyphox on iPhone lists no background mode, and its remote access runs inside the app. A button on a page in the same iPhone cannot keep it running. Safari gives a web page no magnetometer and no barometer.
+  - **The user chose the button only** (of: own app in Expo Go, button, both, after the deadline). Laptop on, phyphox in front on the iPhone, page on the laptop or a second device.
+  - **Bug found while building it:** phyphox's clock stands still during a pause, so after Pause, walk, Play the old stand went on and the old place's samples were mixed into the new guess. Each Play now starts a fresh stand. `test_resume_at_another_place` fails without this line and passes with it. Floor and last place are kept, and a floor change during the pause is still noticed.
+  - The button shows what the phone reports, and says why when phyphox refuses, does not react or cannot be reached. Only `start` and `stop` are accepted, never `clear` or `set`, and a request from another website is refused (403).
+  - Tests: 68 run, all pass (control 4, ride 14, search 33, walksense 16, live 1). No errors in the page.
+- **Failures on the way:** the first attempt to write the files through the shell broke on quotes and changed nothing.
+- **Outcome:** the button works against a fake phone. **Not tried on a real iPhone.**
+- **What changed because of it:** `phase2/v3/upload/` (`index.html`, `live.py`, `server.py`, `test_control.py`, `README.md`). Nothing downloaded or published.
+- **Links:** `phase2/v3/upload/`; entries 26, 99, 103.
+
+## 106. 30 Nov: the point locks to the escalator, 5F shows as the ride ends; screen recording (replay) of the last play
+
+- **What we tried:** the user asked to lock the point to the up escalator on 4F when going there, and to change the floor as soon as upstairs is detected.
+- **Why:** on `20261130-115003.zip` (LT1A to the canteen, up the escalator) the app said LT2B 100% and then gate on the escalator, and showed 5F at 71.5 s, about 5 s after the pressure stopped falling (about 66 s).
+- **How:** branch `amabel-30nov` (081b989). The ride code of entry 103 (commit 620e041: `live.py`, `walksense.py`, `server.py`, `index.html`, `test_live.py`, `test_live_ride.py`, `search.arrival` only, not its "near" search). New: (1) the page tells the tracker where the drawn route changes floor; if the walking dot heads there and a stand begins, the point locks there at once; (2) when the pressure shows a ride, the point goes to the escalator of that direction, except at the lift; (3) if no floor change follows, the old point comes back.
+- **Result** (`phase2/v3/upload/out/escalator_lock_2026-11-30.txt`):
+  - 115003 with the route: locked to the up escalator at 49.5 s, riding at 56.5 s, 5F at 65.0 s, Canteen lit at 76.5 s. Entry 103's code alone locked LT2B. Without a route it still shows LT2B from 52.0 to 56.5 s, then the escalator.
+  - All 5 rides in 4 recordings (28 Nov night and today): right escalator, right floor. 9 recordings of today without a ride: none detected.
+  - A play started on the wrong floor (5F instead of 4F) does not switch.
+- **Tests:** live ride 18, live 1, walksense 16 pass. Search: 23 of 24; `test_gemini_v2_from_and_to` expects the key 'v2' while 081b989 already uses 'v2-map' (not changed by this work). One ride test changed on purpose: a ride with no known place now gives the arrival guess.
+- **Screen recording:** the real page against a stand-in phone that replays 115003 at real speed (pressure 3.3 s late), labelled on screen as a replay; 86.27 s. It is not a live walk.
+- **Failures on the way:** two shell quoting errors (nothing written); a number type in the stand-in phone and a missing video encoder (fixed); the first version of the server change broke one search test (fixed).
+- **Outcome:** works on recordings. Built while looking at 115003, so that ride is not a blind test; the other 4 rides were not used to set anything new. Not walked live.
+- **What changed because of it:** the files above and `out/escalator_lock_2026-11-30.txt`. The video is not committed. Entries 102 to 105 are on `feat/v3-ui`, so this one is 106.
+- **Links:** `phase2/v3/upload/`; `phase2/video recording for showing it works/walksense_escalator_replay.mp4` (local); entries 103, 105 on `feat/v3-ui`.
+
+## 107. 30 Nov: demo video, two live trips with the person, the app and phyphox in one frame
+
+- **What we tried:** one demo video from the 30-Nov recordings: Trip 1 (Y5-202 to the male disabled toilet, 5F) and Trip 2 (LT1a to the canteen).
+- **Why:** show that the app works, with the real walk, the app screen and the phone's phyphox data side by side.
+- **How:** `phase2/video recording for showing it works/edit/make_video.py` (ffmpeg + Pillow, no Premiere). Panels are placed by phone time: the app from its "phone time" text, the person clip by matching camera motion to the accelerometer, the phyphox clip from the moment Play is pressed. Everything plays at 1x. Trip 1 uses the third attempt in `WalkSense - Google Chrome 2026-11-30 11-36-07.mp4` (user's choice, matching `IMG_7777.MOV`); its sensor panel is replotted from `v3/upload/recordings/20261130-113913.zip`, because no phyphox screen recording exists for that walk. Trip 2 uses the 11-49-48 app recording, `IMG_7778.MOV` and the 11.57.27 WhatsApp phyphox clip.
+- **Result:** `edit/walksense_demo.mp4`, 152.92 s, 60.3 MB, 2560x1440 (numbers printed by the script and ffmpeg). Trip 2: the app reads LT1A (100%), then "Not sure: maybe LT2B" and "Not sure: maybe Entrance gate (4F)" while on the escalator, then "5F Canteen entrance (100%)". Trip 1: the app follows Y5-202 to "Walking toward Exit 10", then stops updating at phone time 172.8 s and 22 steps and later shows "Not connected to the phone. URLError: urlopen error timed out"; the recording ends there, so the toilet is never shown as reached. The person clip does continue to the end of the corridor.
+- **Outcome:** Trip 2 success on the app screen. Trip 1 is a partial result, shown with an on-screen note and no "arrived" label. No sampled frame of any 30-Nov recording shows an arrival at the male disabled toilet; the first attempt (0 to about 95 s of the same file) reads "Walking toward Male disabled toilet (5F)" at 85 s and "Walking toward Male toilet" at 90 s. Two failed builds before the final one: ffmpeg hung on endless padded inputs, and the person panel ran 16 to 19 s early because `setpts` after `fps` made `tpad` ignore its start delay (found by looking at frames).
+- **What changed because of it:** the demo can be rebuilt with one script. The camera file times were about 9 s off the phone's walk starts, so file times are not used for sync.
+- **Links:** `phase2/video recording for showing it works/` (raw clips and the output are not committed), `phase2/v3/upload/recordings/` (gitignored); entries 99, 100. Not committed yet.
+
+## 108. 30 Nov: demo video, second cut: Trip 1 ends at Exit 5, same redrawn sensor panel in both trips
+
+- **What we tried:** recut the entry-107 video: one phyphox style throughout, and Trip 1 stopping at Exit 5 near the toilet (requested by the user).
+- **Why:** the first cut mixed a redrawn chart (Trip 1) with a phone screen clip (Trip 2), and its Trip 1 app froze when the phone disconnected.
+- **How:** `make_video.py`. Both sensor panels are replotted from the saved phyphox data (`20261130-113551.zip`, `20261130-115003.zip`). Trip 1 uses the first attempt in the 11-36-07 app recording and stops while the dot is at Exit 5 (app time 72.8 s, phone time 89.0 s). The person clip `IMG_7777.MOV` is from the later, third attempt, so it is aligned at the walk start only and labelled on screen "same route, filmed on a later walk".
+- **Result:** `edit/walksense_demo.mp4`, 140.02 s (printed by the script). At the stop the app reads "Walking toward Exit 5 (emergency exit)" with 66 steps. Right after it the dot moves between Male toilet and Exit 5; that part is not shown.
+- **Outcome:** success as an edit. Trip 1 shows the app following the route to Exit 5, not an arrival at the disabled toilet, and its person panel is not the same walk as its app and sensor panels. Do not present it as a synced recording.
+- **What changed because of it:** replaces the entry-107 cut (same output file). The 11.57.27 phyphox clip is no longer used.
+- **Links:** `phase2/video recording for showing it works/edit/make_video.py`; entry 107. Not committed yet.
+
+## 109. 30 Nov: the app of entry 106 becomes phase2/v4/upload (branch feat/v4-ui)
+
+- **What we tried:** the user asked to push everything and to push the app as a new version.
+- **Why:** entry 106 was built on 081b989 inside `phase2/v3/upload`, while `feat/v3-ui` has newer v3 work (entries 103, 105). Pushing it over v3 would have removed that.
+- **How:** `phase2/v4/upload` is a copy of `phase2/v3/upload` at local commit c5cdead; the README got a short note on top, nothing else changed. `phase2/v3/upload` stays as on `feat/v3-ui`.
+- **Result:** v4 = v3 of 081b989 + ride code of entry 103 + escalator lock of entry 106. Not in v4: Play / Pause and the fresh stand after a pause (entry 105), the "near" search (entry 103).
+- **Outcome:** pushed as a branch; `main` not touched. The demo-video entries written as 102 and 103 in another session are 107 and 108 here, because those numbers were taken.
+- **What changed because of it:** `phase2/v4/upload`, `.gitignore` (v4 recordings and uploads stay local), `edit/make_video.py` and the replay video. Clips that show people, and files over GitHub's 100 MB limit, are not pushed (public repo).
+- **Links:** `phase2/v4/upload/`; entries 103, 105 to 108.
+
+## 110. 30 Nov: demo video pushed
+
+- **What we tried:** put `walksense_demo.mp4` (entry 108) on `feat/v4-ui`.
+- **Why:** entry 109 left it out because the repo is public and it shows a person; the user was asked and said yes.
+- **How / Result:** committed unchanged, 49,985,454 bytes (file size).
+- **Outcome:** done. The raw clips are still not in the repo.
+- **What changed because of it:** the demo can be watched from the repo.
+- **Links:** `phase2/video recording for showing it works/edit/walksense_demo.mp4`; entries 107 to 109.
+
+## 111. 30 Nov: the escalator lock depended on poll timing (fixed); search added to the replay video
+
+- **What we tried:** the user asked to put the search part of the real 11:50 screen recording in front of the escalator replay.
+- **Why:** the replay started without a search.
+- **How:** real screen recording (typing "where is centeen", route drawn), cut at phone time 15.0 s to a new replay in v4 at the same phone time, with the same query run in the app. Both parts are labelled on screen (real walk / replay, not live).
+- **Result:**
+  - **Bug found while recording:** the lock of entry 106 worked in 21 of 40 poll timings of the same recording. In the others the walking dot had already passed the escalator when the stand began, and the point went to LT2B. Entry 106 checked one timing only.
+  - **Fix:** the place the dot just passed counts too, except the place it set off from. 40 of 40, locked between 47.7 and 49.6 s, 5F between 64.4 and 65.6 s (`out/escalator_timing_2026-11-30.txt`). `test_dot_passes_the_escalator` fails without it.
+  - Video: 79.47 s, 1920x1022, the real part 10.4 s.
+- **Tests:** ride 19, live 1, walksense 16 pass; search 23 of 24 (the Gemini key test of entry 106).
+- **Failures on the way:** a file path mangled by the shell; a first join that lost 31 s because some captured frames had another size.
+- **Outcome:** fixed and checked on this one recording only (the only ride recorded with this route). Not walked live.
+- **What changed because of it:** `phase2/v4/upload/live.py`, `test_live_ride.py`, `out/escalator_timing_2026-11-30.txt`; `walksense_escalator_replay.mp4` replaced (the old one is in commit d4cbacb).
+- **Links:** `phase2/v4/upload/`; `phase2/video recording for showing it works/walksense_escalator_replay.mp4`; entries 106, 109.
+
+## 112. 30 Nov: Trip 2 of the demo video uses the escalator replay; replay file joined again
+
+- **What we tried:** the user asked to change the app panel of Trip 2 in `walksense_demo.mp4` to the escalator replay, and to push it.
+- **Why:** the old panel showed the app before the escalator lock.
+- **How:** `edit/make_video.py` takes `walksense_escalator_replay.mp4` as the Trip 2 app clip (offset -4.6 s, Trip 2 now starts at phone time 4.6 s). The panel heading, the footer and the labels in the clip say that the app is a replay from phone time 15 s.
+- **Result:** 136.52 s, 49.1 MB. Charts read the expected phone time at six points (12.0, 15.5, 30.0, 51.0, 65.0, 78.0 s). Trip 1 is the same picture as before (SSIM 1.0 over the first 57 s).
+- **Failures on the way:** the first build jumped about 11 s after the cut. The two halves of the replay file of entry 111 had different pixel shape and colour tags, so ffmpeg restarted its filters. The replay was joined again with equal settings. The first labels ran into the title and under the charts.
+- **Limits:** from 15 s the app did not run like this during the walk; it is the later app on the same phone data. The phone time printed in the replay was 0.1 to 1.4 s behind at eight sampled points (about 1 s behind the charts at the end), without growing. Six frames viewed, not the whole video.
+- **What changed because of it:** `edit/make_video.py`, `edit/walksense_demo.mp4`, `walksense_escalator_replay.mp4`.
+- **Links:** entries 107, 108, 111.
 
 ## Lessons learned
 
+- **Replay a live rule over many poll timings, not one.** One timing said it worked; 19 of 40 others failed (entry 111).
+- **On an escalator trust the pressure and the route, not the magnetic place model.** It was 100% sure of a wrong place there (entry 106).
+- **Film the person, the app and the phone on the same attempt.** The only Trip 1 person clip is from a different attempt than the app run that reached Exit 5 (entry 108).
+- **Sync videos by events, not by file times.** The camera files were about 9 s off the phone's walk starts; matching camera motion to the accelerometer fixed it (entry 107).
 - **Same-recording splits give fake accuracy.** 94% (pilot) became 78% on later revisits and 18 to 24% on another day, for the same kind of features. Always report the honest split and label the leaky one as leaky.
 - **Check how a label was made before trusting it.** A rule that looked fine ("stop = origin of next walk") silently mislabelled stops with no walk after them. The collector's route list fixed 6 of 42 labels.
 - **A fixed pressure threshold fails because of weather; compare consecutive stops instead.** Step tracking got 42/42 and 26/26.
@@ -1897,6 +2106,21 @@ Contents:
 ## Open questions / next steps
 
 - **After the corrections (entry 102):** score the 28-Nov night recordings (entry 100) if their true places are known; measure the guard's cost on correct answers (`replay_1s.py`); compare the floor code with `fix/live-ip18`.
+- **Test the whole chain, not only the model.** Gemini's answer was right and a later rule replaced it (entry 103): score what the app finally shows.
+- **Keep the scorer fixed when a gate fails.** 93 -> 88 floors was a phantom stop in the new code, not a scoring problem (entry 103).
+
+- **Look at slides rendered, and check each sentence against its own figure.** The deck was committed unseen; the picture and the text next to it disagreed on five slides (entry 104).
+
+- **A paused sensor app freezes its clock.** Samples from before and after a pause look continuous, so anything that averages over time must be reset on every play (entry 105).
+
+## Open questions / next steps
+
+- **Escalator lock (entry 106):** walk it live once, up and down, with the right start floor. The lift without a route or a confident lift stand would be taken for the escalator.
+- **Demo video (entries 107, 108):** Trip 1 stops at Exit 5 and never shows an arrival at the toilet, and its person clip is from another attempt; redo that walk (phone, laptop and camera recording together) if the demo must show it reaching the toilet. Someone must watch the whole video once for pacing and sound.
+- **Play / Pause (entry 105):** press it once with the real iPhone. Running without the laptop needs our own app (Expo Go, with the tracker moved to the phone); not started.
+- **Slides (entry 104):** fill the four full names, reword the listed claims, export the PDF.
+- **v3 rides and search (entry 103):** ride the escalator and the lift once with the real iPhone 18 Pro; run `eval_gemini_v3.py` with a key; decide if the 8 s lock at escalators and the lift is too long in use.
+- **After the corrections (entry 102):** score the 28-Nov night recordings (entry 100) if their true places are known; measure the guard's cost on correct answers (`replay_1s.py`); compare the floor code with `fix/live-ip18`; correct the v2 `odd_dist.py` docstring on `main`.
 - **iPhone 18 Pro live walk (entry 99):** redo it with the phone in hand, flat, facing the door, away from the laptop, VPN quit, and write down each stand's place and time; then score it. Run `replay_1s.py` for the guard's cost when memory allows.
 - **iPhone 18 Pro, 27 Nov (entries 95, 96):** the held-out 27-Nov stops score 5/11 (6 confident wrong answers); who recorded them and how the phone was held is not written down. The 1 s live rules and the walking floor switch need a real walk with the iPhone 18 Pro (`--device iPhone19,2`), scored from `recordings/`; the walking floor switch has no evidence for or against yet.
 - **Floor rule (d) in the app (entry 90):** on for iPhones; for a55 / a56 / S24 it stays off (`WALKSENSE_FLOOR_VOTE_NO_BARO=1` turns it on) until a held-out session with a healthy Android magnetometer shows a gain over "start floor kept". The live version asks the vote after 10 s of a stop: scored only on a replay, not on a real walk. `floor/baseline.py` and `results-pack/build.py` read `eval.json` `floor_tracking` (now the (d) default; R0 is in `floor_tracking_by_rule`) and the renamed a56 keys: update them when the results pack is rebuilt.

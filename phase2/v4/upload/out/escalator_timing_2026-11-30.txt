@@ -1,0 +1,7 @@
+20261130-115003.zip, start 4F, route drawn, 40 runs with different poll timing (start phase, steps 0.5 s + up to ~0.2 s) and pressure 2.8 to 3.8 s late
+== before the fix (d4cbacb)
+locked to esca_up by 52 s, never a wrong place: 21 of 40
+lock time [47.7, 57.1] wrong places ['lt2b'] 5F at [64.4, 65.6]
+== after the fix (entry 111)
+locked to esca_up by 52 s, never a wrong place: 40 of 40
+lock time [47.7, 49.6] wrong places [] 5F at [64.4, 65.6]

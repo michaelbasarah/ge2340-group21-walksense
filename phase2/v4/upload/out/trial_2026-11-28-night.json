@@ -1,0 +1,552 @@
+{
+ "what": "The 28-Nov iPhone 18 Pro late-night live trial, replayed through the live code (PROCESS-LOG entry 100).",
+ "device": "iPhone19,2",
+ "start_floor": 5,
+ "odd_dist": 22.941,
+ "recordings": {
+  "20261128-231419.zip": {
+   "stands": 10,
+   "lit": 9,
+   "odd": 0,
+   "rows": [
+    {
+     "t": 1.5,
+     "until": 10.5,
+     "floor": 5,
+     "guess": "y5302_point2",
+     "p": 1.0,
+     "lit": null,
+     "odd": false
+    },
+    {
+     "t": 10.5,
+     "until": 33.0,
+     "floor": 5,
+     "guess": "y5302",
+     "p": 1.0,
+     "lit": "y5302",
+     "odd": false
+    },
+    {
+     "t": 33.0,
+     "until": 53.5,
+     "floor": 5,
+     "guess": "sr9",
+     "p": 1.0,
+     "lit": "sr9",
+     "odd": false
+    },
+    {
+     "t": 53.5,
+     "until": 66.5,
+     "floor": 5,
+     "guess": "female_toilet",
+     "p": 1.0,
+     "lit": "female_toilet",
+     "odd": false
+    },
+    {
+     "t": 66.5,
+     "until": 83.0,
+     "floor": 5,
+     "guess": "y5202",
+     "p": 1.0,
+     "lit": "y5202",
+     "odd": false
+    },
+    {
+     "t": 83.0,
+     "until": 102.0,
+     "floor": 5,
+     "guess": "exit10_door",
+     "p": 1.0,
+     "lit": "exit10_door",
+     "odd": false
+    },
+    {
+     "t": 102.0,
+     "until": 123.0,
+     "floor": 5,
+     "guess": "canteen",
+     "p": 1.0,
+     "lit": "canteen",
+     "odd": false
+    },
+    {
+     "t": 123.0,
+     "until": 142.5,
+     "floor": 5,
+     "guess": "male_disabled_toilet",
+     "p": 1.0,
+     "lit": "male_disabled_toilet",
+     "odd": false
+    },
+    {
+     "t": 142.5,
+     "until": 165.5,
+     "floor": 5,
+     "guess": "lift_stairs5",
+     "p": 1.0,
+     "lit": "lift_stairs5",
+     "odd": false
+    },
+    {
+     "t": 165.5,
+     "until": 181.8,
+     "floor": 5,
+     "guess": "y5302",
+     "p": 1.0,
+     "lit": "y5302",
+     "odd": false
+    }
+   ]
+  },
+  "20261128-231758.zip": {
+   "stands": 3,
+   "lit": 2,
+   "odd": 0,
+   "rows": [
+    {
+     "t": 1.5,
+     "until": 16.5,
+     "floor": 5,
+     "guess": "lift_stairs5",
+     "p": 1.0,
+     "lit": "lift_stairs5",
+     "odd": false
+    },
+    {
+     "t": 16.5,
+     "until": 24.5,
+     "floor": 5,
+     "guess": "y5401",
+     "p": 0.807,
+     "lit": null,
+     "odd": false
+    },
+    {
+     "t": 24.5,
+     "until": 33.6,
+     "floor": 5,
+     "guess": "y5302",
+     "p": 0.876,
+     "lit": "y5302",
+     "odd": false
+    }
+   ]
+  },
+  "20261128-231922.zip": {
+   "stands": 23,
+   "lit": 17,
+   "odd": 0,
+   "rows": [
+    {
+     "t": 3.0,
+     "until": 13.0,
+     "floor": 5,
+     "guess": "canteen",
+     "p": 1.0,
+     "lit": "canteen",
+     "odd": false
+    },
+    {
+     "t": 13.0,
+     "until": 26.0,
+     "floor": 5,
+     "guess": "male_disabled_toilet",
+     "p": 0.905,
+     "lit": "male_disabled_toilet",
+     "odd": false
+    },
+    {
+     "t": 26.0,
+     "until": 33.0,
+     "floor": 5,
+     "guess": "sr9",
+     "p": 1.0,
+     "lit": "sr9",
+     "odd": false
+    },
+    {
+     "t": 33.0,
+     "until": 56.5,
+     "floor": 5,
+     "guess": "esca_down",
+     "p": 0.596,
+     "lit": null,
+     "odd": false
+    },
+    {
+     "t": 56.5,
+     "until": 71.0,
+     "floor": 4,
+     "guess": "exit5_door",
+     "p": 1.0,
+     "lit": "exit5_door",
+     "odd": false
+    },
+    {
+     "t": 71.0,
+     "until": 107.0,
+     "floor": 4,
+     "guess": "y4502",
+     "p": 0.777,
+     "lit": null,
+     "odd": false
+    },
+    {
+     "t": 107.0,
+     "until": 117.0,
+     "floor": 4,
+     "guess": "lt2b",
+     "p": 1.0,
+     "lit": "lt2b",
+     "odd": false
+    },
+    {
+     "t": 117.0,
+     "until": 151.5,
+     "floor": 4,
+     "guess": "lt1b",
+     "p": 1.0,
+     "lit": "lt1b",
+     "odd": false
+    },
+    {
+     "t": 151.5,
+     "until": 172.5,
+     "floor": 4,
+     "guess": "lt1a",
+     "p": 1.0,
+     "lit": "lt1a",
+     "odd": false
+    },
+    {
+     "t": 172.5,
+     "until": 194.5,
+     "floor": 4,
+     "guess": "exit10_door",
+     "p": 1.0,
+     "lit": "exit10_door",
+     "odd": false
+    },
+    {
+     "t": 194.5,
+     "until": 235.5,
+     "floor": 4,
+     "guess": "gate",
+     "p": 1.0,
+     "lit": "gate",
+     "odd": false
+    },
+    {
+     "t": 235.5,
+     "until": 244.0,
+     "floor": 4,
+     "guess": "lt2b",
+     "p": 0.649,
+     "lit": null,
+     "odd": false
+    },
+    {
+     "t": 244.0,
+     "until": 247.0,
+     "floor": 4,
+     "guess": "lt2b",
+     "p": 1.0,
+     "lit": null,
+     "odd": false
+    },
+    {
+     "t": 247.0,
+     "until": 261.5,
+     "floor": 4,
+     "guess": "lt2b",
+     "p": 1.0,
+     "lit": "lt2b",
+     "odd": false
+    },
+    {
+     "t": 261.5,
+     "until": 278.5,
+     "floor": 4,
+     "guess": "gate",
+     "p": 1.0,
+     "lit": "gate",
+     "odd": false
+    },
+    {
+     "t": 278.5,
+     "until": 305.0,
+     "floor": 4,
+     "guess": "gate",
+     "p": 1.0,
+     "lit": "gate",
+     "odd": false
+    },
+    {
+     "t": 305.0,
+     "until": 309.0,
+     "floor": 5,
+     "guess": "canteen",
+     "p": 1.0,
+     "lit": null,
+     "odd": false
+    },
+    {
+     "t": 309.0,
+     "until": 323.0,
+     "floor": 5,
+     "guess": "male_disabled_toilet",
+     "p": 1.0,
+     "lit": "male_disabled_toilet",
+     "odd": false
+    },
+    {
+     "t": 323.0,
+     "until": 328.5,
+     "floor": 5,
+     "guess": "male_disabled_toilet",
+     "p": 1.0,
+     "lit": "male_disabled_toilet",
+     "odd": false
+    },
+    {
+     "t": 328.5,
+     "until": 355.5,
+     "floor": 5,
+     "guess": "esca_up",
+     "p": 1.0,
+     "lit": "esca_up",
+     "odd": false
+    },
+    {
+     "t": 355.5,
+     "until": 384.5,
+     "floor": 5,
+     "guess": "canteen",
+     "p": 1.0,
+     "lit": null,
+     "odd": false
+    },
+    {
+     "t": 384.5,
+     "until": 420.0,
+     "floor": 5,
+     "guess": "sr9",
+     "p": 1.0,
+     "lit": "sr9",
+     "odd": false
+    },
+    {
+     "t": 420.0,
+     "until": 459.0,
+     "floor": 5,
+     "guess": "male_disabled_toilet",
+     "p": 1.0,
+     "lit": "male_disabled_toilet",
+     "odd": false
+    }
+   ]
+  },
+  "20261128-232733.zip": {
+   "stands": 7,
+   "lit": 4,
+   "odd": 0,
+   "rows": [
+    {
+     "t": 1.5,
+     "until": 18.5,
+     "floor": 5,
+     "guess": "canteen",
+     "p": 1.0,
+     "lit": "canteen",
+     "odd": false
+    },
+    {
+     "t": 18.5,
+     "until": 36.0,
+     "floor": 5,
+     "guess": "canteen",
+     "p": 0.75,
+     "lit": null,
+     "odd": false
+    },
+    {
+     "t": 36.0,
+     "until": 64.0,
+     "floor": 5,
+     "guess": "exit5_door",
+     "p": 1.0,
+     "lit": "exit5_door",
+     "odd": false
+    },
+    {
+     "t": 64.0,
+     "until": 83.0,
+     "floor": 5,
+     "guess": "lift_stairs5",
+     "p": 0.946,
+     "lit": "lift_stairs5",
+     "odd": false
+    },
+    {
+     "t": 83.0,
+     "until": 87.0,
+     "floor": 5,
+     "guess": "esca_down",
+     "p": 1.0,
+     "lit": "esca_down",
+     "odd": false
+    },
+    {
+     "t": 87.0,
+     "until": 109.5,
+     "floor": 5,
+     "guess": "exit5_door",
+     "p": 0.429,
+     "lit": null,
+     "odd": false
+    },
+    {
+     "t": 109.5,
+     "until": 140.4,
+     "floor": 4,
+     "guess": "exit10_door",
+     "p": 0.672,
+     "lit": null,
+     "odd": false
+    }
+   ]
+  },
+  "20261128-233037.zip": {
+   "stands": 1,
+   "lit": 1,
+   "odd": 0,
+   "rows": [
+    {
+     "t": 0.5,
+     "until": 12.0,
+     "floor": 5,
+     "guess": "male_toilet",
+     "p": 1.0,
+     "lit": "male_toilet",
+     "odd": false
+    }
+   ]
+  },
+  "20261128-233055.zip": {
+   "stands": 8,
+   "lit": 5,
+   "odd": 0,
+   "rows": [
+    {
+     "t": 12.0,
+     "until": 50.5,
+     "floor": 5,
+     "guess": "female_toilet",
+     "p": 0.631,
+     "lit": null,
+     "odd": false
+    },
+    {
+     "t": 50.5,
+     "until": 103.5,
+     "floor": 5,
+     "guess": "female_toilet",
+     "p": 0.871,
+     "lit": "female_toilet",
+     "odd": false
+    },
+    {
+     "t": 103.5,
+     "until": 176.5,
+     "floor": 5,
+     "guess": "sr9",
+     "p": 0.966,
+     "lit": "sr9",
+     "odd": false
+    },
+    {
+     "t": 176.5,
+     "until": 223.5,
+     "floor": 5,
+     "guess": "sr9",
+     "p": 0.966,
+     "lit": "sr9",
+     "odd": false
+    },
+    {
+     "t": 223.5,
+     "until": 227.5,
+     "floor": 5,
+     "guess": "y5202",
+     "p": 1.0,
+     "lit": "y5202",
+     "odd": false
+    },
+    {
+     "t": 227.5,
+     "until": 314.0,
+     "floor": 5,
+     "guess": "y5202",
+     "p": 0.774,
+     "lit": null,
+     "odd": false
+    },
+    {
+     "t": 314.0,
+     "until": 321.0,
+     "floor": 5,
+     "guess": "sr9",
+     "p": 1.0,
+     "lit": null,
+     "odd": false
+    },
+    {
+     "t": 321.0,
+     "until": 336.6,
+     "floor": 5,
+     "guess": "sr9",
+     "p": 0.946,
+     "lit": "sr9",
+     "odd": false
+    }
+   ]
+  },
+  "20261128-233743.zip": {
+   "stands": 3,
+   "lit": 3,
+   "odd": 0,
+   "rows": [
+    {
+     "t": 2.5,
+     "until": 73.0,
+     "floor": 5,
+     "guess": "y5302",
+     "p": 1.0,
+     "lit": "y5302",
+     "odd": false
+    },
+    {
+     "t": 73.0,
+     "until": 76.5,
+     "floor": 5,
+     "guess": "y5202",
+     "p": 0.818,
+     "lit": "y5202",
+     "odd": false
+    },
+    {
+     "t": 76.5,
+     "until": 99.4,
+     "floor": 5,
+     "guess": "female_toilet",
+     "p": 0.801,
+     "lit": "female_toilet",
+     "odd": false
+    }
+   ]
+  }
+ }
+}
