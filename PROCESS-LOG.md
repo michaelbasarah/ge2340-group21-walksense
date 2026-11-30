@@ -2000,6 +2000,14 @@ Contents:
 **What changed because of it:** `main` is the branch to submit from. Private author details are not in the public repo.
 **Links:** this commit; merge commits on `main`.
 
+## 114. 30 Nov: report source and course project description taken off the public repo
+**What we tried:** Stop tracking `phase2/report/` (report source `main.tex`, figures, README) and `Project-Description.pdf`.
+**Why:** The user asked to keep the report text off the public repo before grading. `Project-Description.pdf` is marked "Internal use, do NOT distribute" by the course.
+**How:** `git rm -r --cached` (the files stay on disk), both paths added to `.gitignore`, merged into `main` and pushed.
+**Result / Outcome:** Success: the files are no longer in the current `main` or `feat/v3-ui`. They are still in older commits (git history); that was not rewritten.
+**What changed because of it:** The report is edited and compiled locally (or on Overleaf) only.
+**Links:** entry 113.
+
 ## Lessons learned
 
 - **Same-recording splits give fake accuracy.** 94% (pilot) became 78% on later revisits and 18 to 24% on another day, for the same kind of features. Always report the honest split and label the leaky one as leaky.
