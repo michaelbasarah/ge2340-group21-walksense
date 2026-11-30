@@ -119,6 +119,7 @@ Contents:
 108. 30 Nov: Slides: Michael's data explorer and kNN playground embedded live (slides 8, 9); floor figure names each session's iPhone
 109. 30 Nov: Slides: names and SIDs, demo video on slide 18, conclusion leads with iPhone 18; presentation script (kept off the repo)
 110. 30 Nov: Slides: figures and visualizers load from public links, so the deck works as a single file (WhatsApp, the professor)
+111. 30 Nov: Slides: PDF for submission, link to the online deck, image links, visualizer screenshots in print
 - Lessons learned
 - Open questions / next steps
 - See also `PROJECT-STORY.md` (repo root): the whole project as a readable narrative, with links to these entries
@@ -1969,6 +1970,16 @@ Contents:
 - **Outcome:** success for links (curl). Not looked at in a browser by the agent. Presenting now needs internet (it already did for fonts, plotly and the Drive video).
 - **What changed because of it:** `phase2/presentation/index.html`. A later change to a figure or visualizer needs the pinned commit in these links updated.
 - **Links:** entries 108, 109.
+
+## 111. 30 Nov: Slides: submittable PDF, link to the online deck, links under images, visualizer screenshots in print
+
+- **What we tried:** the user said the visualizers still did not load when the HTML was sent over WhatsApp, asked for links next to the images and visualizers, and asked for "the version that is submittable".
+- **Why:** an HTML file opened from a chat app (above all on a phone) often cannot run the embedded pages; the slides deliverable is a PDF (deck README), and the professor needs a way to the live visualizers.
+- **How:** `phase2/presentation/index.html`: a "View full-size image" link under each of the 6 figures; an "Interactive version online" link on slide 1 to `https://raw.githack.com/michaelbasarah/ge2340-group21-walksense/feat/v3-ui/phase2/presentation/index.html` (follows the branch, returned 200); in print, slides 8 and 9 show a screenshot of each visualizer (headless Chrome, embedded as JPEG in the page) instead of an empty frame. PDF exported with headless Chrome (`--print-to-pdf`) to `WalkSense-Group21-Slides.pdf` in the project folder outside the repo; pages checked by rendering them with PyMuPDF.
+- **Result:** 20 pages, 3,602,325 bytes; 10 clickable links in the first export (slide 1 online deck, figure links, both visualizers, the Drive video).
+- **Outcome:** success. The online deck link follows `feat/v3-ui`: it breaks if that branch is deleted after the merge into `main`. The kNN playground's own banner says "Internal team tool, not report text" and is visible to anyone who opens it.
+- **What changed because of it:** `phase2/presentation/index.html`.
+- **Links:** entries 108 to 110.
 
 ## Lessons learned
 
