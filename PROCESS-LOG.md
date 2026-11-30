@@ -117,7 +117,7 @@ Contents:
 106. 30 Nov: Phase 2 report scaffold (`phase2/report/`): template, tables, figures, references and per-section fact outlines; prose left to the team (course LLM rule)
 107. 30 Nov: Phase 2 report written in full (`phase2/report/main.tex`) after the user said course staff allow AI help for the project
 108. 30 Nov: Slides: Michael's data explorer and kNN playground embedded live (slides 8, 9); floor figure names each session's iPhone
-109. 30 Nov: Slides: names and SIDs, demo video on slide 18, conclusion leads with iPhone 18; presentation script (`SCRIPT.docx`)
+109. 30 Nov: Slides: names and SIDs, demo video on slide 18, conclusion leads with iPhone 18; presentation script (kept off the repo)
 - Lessons learned
 - Open questions / next steps
 - See also `PROJECT-STORY.md` (repo root): the whole project as a readable narrative, with links to these entries
@@ -1956,7 +1956,7 @@ Contents:
 - **How:** names and SIDs from `Phase1_Contribution_TO_SIGN.docx` (outside the repo): Benedicta Amabel Riyadi, Michael Terence Basarah, Emmanuelle Sebastian Sanjaya, Chris Amadeus Putra Simatupang; "Tian" on the old slide taken to be Emmanuelle (the only remaining member). Slide 18: Drive `/preview` iframe (loaded when the slide opens, fullscreen allowed) plus an "Open in Drive" link; in print the link is shown instead. Slide 20 title "A phone can place you indoors, with no extra hardware"; first point gives ip18 60/85 = 70.6% and ~50% over all phones (`results-pack/out/numbers.md` `derived.phone.ip18`, LOSO 191/379). `SCRIPT.docx` built with python-docx: one section per slide with a blank speaker line, spoken text, bracketed actions; every number taken from the slides / `numbers.md`.
 - **Result:** script 1408 spoken words (about 10.8 min at 130 words per minute) + 2 min video = about 13 min. Per-phone LOSO from `numbers.md` quoted to the user: ip18 70.6%, a56 56.6%, ip16 51.6%, a55 39.6%, s24 25.8%.
 - **Outcome:** done; not seen rendered by the agent (no browser here). The Drive file must be shared "anyone with the link" for the embedded player to work.
-- **What changed because of it:** `phase2/presentation/index.html`, `phase2/presentation/SCRIPT.docx`. Slide 19 still says "Place accuracy ~50%" without "over all phones".
+- **What changed because of it:** `phase2/presentation/index.html`. `SCRIPT.docx` was pushed in 1d556a6, then taken out of the repo at the user's request ("no need to push script"); it stays only on the user's machine. Slide 19 still says "Place accuracy ~50%" without "over all phones".
 - **Links:** entries 104, 108.
 
 ## Lessons learned
@@ -2054,7 +2054,7 @@ Contents:
 
 - **Play / Pause (entry 105):** press it once with the real iPhone. Running without the laptop needs our own app (Expo Go, with the tracker moved to the phone); not started.
 - **Report (entries 106, 107):** full draft written; fill IDs/emails and the video link, compile on Overleaf, confirm 4 to 6 pages, every member reads it once.
-- **Slides (entries 104, 108, 109):** names, SIDs and demo video done; check the Drive video plays for others (incognito), say "over all phones" on slide 19, rehearse with `SCRIPT.docx` and time it, export the PDF. The report's floor figure still prints `iPhone17,4`: rebuild the results pack and recopy it to `phase2/report/fig/`.
+- **Slides (entries 104, 108, 109):** names, SIDs and demo video done; check the Drive video plays for others (incognito), say "over all phones" on slide 19, rehearse with the script (kept off the repo) and time it, export the PDF. The report's floor figure still prints `iPhone17,4`: rebuild the results pack and recopy it to `phase2/report/fig/`.
 - **v3 rides and search (entry 103):** ride the escalator and the lift once with the real iPhone 18 Pro; run `eval_gemini_v3.py` with a key; decide if the 8 s lock at escalators and the lift is too long in use.
 - **After the corrections (entry 102):** score the 28-Nov night recordings (entry 100) if their true places are known; measure the guard's cost on correct answers (`replay_1s.py`); compare the floor code with `fix/live-ip18`; correct the v2 `odd_dist.py` docstring on `main`.
 - **iPhone 18 Pro live walk (entry 99):** redo it with the phone in hand, flat, facing the door, away from the laptop, VPN quit, and write down each stand's place and time; then score it. Run `replay_1s.py` for the guard's cost when memory allows.
